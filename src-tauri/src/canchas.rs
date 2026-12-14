@@ -1,8 +1,8 @@
-use rusqlite::{params, Connection, ErrorCode};
+use rusqlite::{params, Connection};
 use serde::{Deserialize, Serialize};
 
 use crate::error::ErrorApp;
-use crate::validacion::texto;
+use crate::validacion::{revisar_borrado, texto};
 
 const MAXIMO_NOMBRE: usize = 100;
 const MAXIMO_DIRECCION: usize = 150;
@@ -72,14 +72,8 @@ pub fn guardar(
 
 /// Las llaves foráneas con `ON DELETE RESTRICT` impiden borrar una cancha en uso.
 pub fn eliminar(conexion: &Connection, id: i64) -> Result<(), ErrorApp> {
-    match conexion.execute("DELETE FROM canchas WHERE id = ?1", [id]) {
-        Ok(0) => Err(ErrorApp::Aviso(NO_EXISTE)),
-        Ok(_) => Ok(()),
-        Err(error) if error.sqlite_error_code() == Some(ErrorCode::ConstraintViolation) => {
-            Err(ErrorApp::Aviso(EN_USO))
-        }
-        Err(error) => Err(error.into()),
-    }
+    let resultado = conexion.execute("DELETE FROM canchas WHERE id = ?1", [id]);
+    revisar_borrado(resultado, NO_EXISTE, EN_USO)
 }
 
 #[cfg(test)]

@@ -13,6 +13,8 @@ export interface DefinicionFicha<T extends Registro> {
   campos: string;
   leer: (campos: FormData) => { nombre: string };
   valores: (registro: T) => Record<string, string>;
+  /** Completa campos que dependen de datos; corre antes de llenar el formulario. */
+  preparar?: (formulario: HTMLFormElement) => void;
 }
 
 /** `alCambiar` vuelve a cargar la lista; `alCancelar` deja el formulario en blanco. */
@@ -113,6 +115,7 @@ export function mostrarFicha<T extends Registro>(
   }
   const verbo = registro ? 'Editar' : 'Agregar';
   formulario.querySelector('h2')?.replaceChildren(`${verbo} ${definicion.uno}`);
+  definicion.preparar?.(formulario);
   if (registro) {
     llenar(formulario, definicion.valores(registro));
   }

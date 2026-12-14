@@ -28,3 +28,20 @@ export function iconoSuelto(nombre: Parameters<typeof icono>[0]): Node {
   caja.innerHTML = icono(nombre);
   return caja;
 }
+
+// Icono y palabra juntos: el color no es la única señal.
+export function sello(si: boolean, texto: string): HTMLElement {
+  const marca = crear('span', si ? 'sello' : 'sello inactivo', '');
+  marca.innerHTML = icono(si ? 'si' : 'no');
+  marca.append(texto);
+  return marca;
+}
+
+export function contarPorEstado(registros: { estado: boolean }[]): {
+  total: number;
+  activos: number;
+  inactivos: number;
+} {
+  const activos = registros.filter((r) => r.estado).length;
+  return { total: registros.length, activos, inactivos: registros.length - activos };
+}

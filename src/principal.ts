@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
 import { mostrarCanchas } from './canchas';
+import { mostrarCategorias } from './categorias';
 import { mensajeDeError } from './errores';
 import { avisar } from './estado';
 import './estilos/app.css';
@@ -11,6 +12,7 @@ import { mostrarTecnicos } from './tecnicos';
 const PANTALLAS: Partial<Record<Seccion, (vista: Element) => void>> = {
   tecnicos: mostrarTecnicos,
   canchas: mostrarCanchas,
+  categorias: mostrarCategorias,
 };
 
 function mostrarSeccion(): void {

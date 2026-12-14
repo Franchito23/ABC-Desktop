@@ -9,6 +9,8 @@ export interface DefinicionModulo<T extends Registro> extends DefinicionFicha<T>
   titulo: string;
   columnas: string[];
   vacio: string;
+  /** Datos adicionales que se leen junto con la lista. */
+  alCargar?: () => Promise<void>;
   contadores: { clase: string; nombre: string; dibujo: string }[];
   contar: (registros: T[]) => Record<string, number>;
   filtrar: (registros: T[], busqueda: string) => T[];
@@ -139,6 +141,7 @@ function elegir<T extends Registro>(pantalla: Pantalla<T>, id: number | null): v
 async function cargar<T extends Registro>(pantalla: Pantalla<T>): Promise<void> {
   const { definicion, vista, partes } = pantalla;
   try {
+    await definicion.alCargar?.();
     pantalla.registros = await invoke<T[]>(`${definicion.comando}_listar`);
     pintarContadores(vista, definicion.contar(pantalla.registros));
     pantalla.elegido = null;

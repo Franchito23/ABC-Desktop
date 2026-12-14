@@ -57,10 +57,10 @@ Función: administrar las sedes/canchas.
 
 ### 3. Categorías
 Función: administrar categorías y su técnico principal.
-- [ ] Listar, crear, editar, eliminar
-- [ ] Campos: nombre, prefijo (máx 10), técnico principal (obligatorio), estado
-- [ ] Selector de técnico (solo activos)
-- [ ] Eliminar solo si no tiene programaciones; si las tiene, impedir y sugerir inactivar
+- [x] Listar, crear, editar, eliminar
+- [x] Campos: nombre (máx 100), prefijo (máx 10), técnico principal (obligatorio), estado
+- [x] Selector de técnico (solo activos)
+- [ ] Eliminar solo si no tiene programaciones; si las tiene, impedir y sugerir inactivar (la regla y su mensaje ya están; falta que la fase 4 cree la llave foránea)
 - Herramientas: tabla `categorias` con FK a `tecnicos`
 
 ### 4. Programación (módulo central)
@@ -128,6 +128,8 @@ Función: no perder la información si falla el PC.
 - Canchas: sin estado (decisión del usuario). Los límites son los del prototipo; la web admitía 255.
 - Las pantallas de lista + formulario comparten `modulo.ts` y `ficha.ts`; cada módulo solo define sus campos y columnas.
 
+- Categorías: si su técnico principal queda inactivo, la lista lo marca "(inactivo)" y para guardar cambios hay que elegir uno activo.
+
 ## Dependencias y permisos (fase 0)
 
 - `rusqlite` (`bundled`): SQLite incluido en el `.exe`. `serde`: enviar errores a la interfaz.
@@ -137,7 +139,7 @@ Función: no perder la información si falla el PC.
 
 ## Por decidir
 
-- Fases 3 y 4: toda referencia a `tecnicos` o `canchas` debe declararse con `ON DELETE RESTRICT`.
+- Fase 4: toda referencia a `tecnicos`, `canchas` o `categorias` debe declararse con `ON DELETE RESTRICT`.
 
 - Fase 4: el prototipo impide el choque de cancha; las reglas dicen avisar y permitir.
 - Fase 4: el prototipo usa una planilla canchas × días; el pedido pide FullCalendar (mes, semana, día).

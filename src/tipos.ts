@@ -21,3 +21,15 @@ export interface DatosCancha {
 }
 
 export interface Cancha extends DatosCancha, Registro {}
+
+export interface DatosCategoria {
+  nombre: string;
+  prefijo: string;
+  tecnicoId: number;
+  estado: boolean;
+}
+
+export interface Categoria extends DatosCategoria, Registro {
+  tecnico: string;
+  tecnicoActivo: boolean;
+}

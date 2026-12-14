@@ -488,6 +488,9 @@ td:hover > .libre,
 .persona strong {
   display: block;
 }
+.persona button {
+  min-width: 4.5rem;
+}
 .persona small {
   display: block;
   font-size: 0.85rem;

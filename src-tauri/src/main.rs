@@ -3,6 +3,7 @@
 
 mod base_datos;
 mod canchas;
+mod categorias;
 mod error;
 mod tecnicos;
 mod validacion;
@@ -14,6 +15,7 @@ use tauri::{App, Manager, State};
 use tauri_plugin_log::{RotationStrategy, Target, TargetKind};
 
 use crate::canchas::{Cancha, DatosCancha};
+use crate::categorias::{Categoria, DatosCategoria};
 use crate::error::ErrorApp;
 use crate::tecnicos::{DatosTecnico, Tecnico};
 
@@ -90,6 +92,29 @@ fn canchas_eliminar(base: State<'_, Base>, id: i64) -> Result<(), ErrorApp> {
     })
 }
 
+#[tauri::command]
+fn categorias_listar(base: State<'_, Base>) -> Result<Vec<Categoria>, ErrorApp> {
+    con_base(&base, "categorias_listar", categorias::listar)
+}
+
+#[tauri::command]
+fn categorias_guardar(
+    base: State<'_, Base>,
+    id: Option<i64>,
+    datos: DatosCategoria,
+) -> Result<i64, ErrorApp> {
+    con_base(&base, "categorias_guardar", |conexion| {
+        categorias::guardar(conexion, id, &datos)
+    })
+}
+
+#[tauri::command]
+fn categorias_eliminar(base: State<'_, Base>, id: i64) -> Result<(), ErrorApp> {
+    con_base(&base, "categorias_eliminar", |conexion| {
+        categorias::eliminar(conexion, id)
+    })
+}
+
 fn abrir_base(app: &App) -> Result<Mutex<Connection>, ErrorApp> {
     let carpeta = app
         .path()
@@ -124,7 +149,10 @@ fn main() -> tauri::Result<()> {
             tecnicos_eliminar,
             canchas_listar,
             canchas_guardar,
-            canchas_eliminar
+            canchas_eliminar,
+            categorias_listar,
+            categorias_guardar,
+            categorias_eliminar
         ])
         .run(tauri::generate_context!())
 }
