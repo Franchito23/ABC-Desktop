@@ -72,6 +72,12 @@ function conectarEventos(
   });
 }
 
+function mostrarFallo(filas: Element, contadores: Element, mensaje: string): void {
+  contadores.textContent = '';
+  filas.replaceChildren(filaDeMensaje(mensaje));
+  avisar(mensaje, true);
+}
+
 export function mostrarTecnicos(vista: Element): void {
   vista.innerHTML = PLANTILLA;
   const filas = vista.querySelector('tbody');
@@ -105,9 +111,7 @@ export function mostrarTecnicos(vista: Element): void {
       pintar();
       elegir(id);
     } catch (error) {
-      contadores.textContent = '';
-      filas.replaceChildren(filaDeMensaje(mensajeDeError(error)));
-      avisar(mensajeDeError(error), true);
+      mostrarFallo(filas, contadores, mensajeDeError(error));
     }
   };
 
