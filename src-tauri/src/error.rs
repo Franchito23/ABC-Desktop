@@ -9,11 +9,14 @@ pub enum ErrorApp {
     BaseDatos(Option<rusqlite::ErrorCode>),
     Archivo(io::ErrorKind),
     BaseMasNueva,
+    /// Mensaje ya escrito para la persona usuaria: validaciones y reglas.
+    Aviso(&'static str),
 }
 
 impl fmt::Display for ErrorApp {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
+            Self::Aviso(mensaje) => mensaje,
             Self::BaseDatos(_) => {
                 "No se pudo usar la información guardada. Cierre la aplicación y vuelva a abrirla."
             }

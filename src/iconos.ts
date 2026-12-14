@@ -1,6 +1,4 @@
-import type { Seccion } from './secciones';
-
-const TRAZOS: Record<Seccion, string> = {
+const TRAZOS = {
   inicio: 'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6',
   tecnicos:
     'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M16 4a4 4 0 010 7M18 14a6 6 0 014 6v1',
@@ -8,9 +6,13 @@ const TRAZOS: Record<Seccion, string> = {
   categorias: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',
   programacion: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',
   respaldo: 'M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7',
+  mas: 'M12 5v14M5 12h14',
+  si: 'M4 12l5 5L20 6',
+  no: 'M6 6l12 12M18 6L6 18',
+  borrar: 'M4 7h16M10 3h4M6 7l1 14h10l1-14M10 11v6M14 11v6',
 };
 
 // El contenido es fijo (no hay datos del usuario), por eso se puede insertar como HTML.
-export function icono(seccion: Seccion): string {
-  return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${TRAZOS[seccion]}"/></svg>`;
+export function icono(nombre: keyof typeof TRAZOS): string {
+  return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${TRAZOS[nombre]}"/></svg>`;
 }

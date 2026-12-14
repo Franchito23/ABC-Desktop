@@ -5,12 +5,19 @@ use rusqlite::Connection;
 use crate::error::ErrorApp;
 
 /// Cada fase agrega aquí `include_str!("../migraciones/NNN_nombre.sql")`. Publicada, no se edita.
-const MIGRACIONES: &[&str] = &[];
+const MIGRACIONES: &[&str] = &[include_str!("../migraciones/001_tecnicos.sql")];
 
 pub fn abrir(ruta: &Path) -> Result<Connection, ErrorApp> {
     let mut conexion = Connection::open(ruta)?;
     preparar(&mut conexion, MIGRACIONES)?;
     Ok(conexion)
+}
+
+#[cfg(test)]
+pub fn en_memoria() -> Connection {
+    let mut conexion = Connection::open_in_memory().unwrap();
+    preparar(&mut conexion, MIGRACIONES).unwrap();
+    conexion
 }
 
 pub fn version(conexion: &Connection) -> Result<u32, ErrorApp> {

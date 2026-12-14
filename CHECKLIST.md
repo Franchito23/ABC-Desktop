@@ -41,11 +41,11 @@ Entorno de desarrollo detectado: Rust 1.100.1, Node 26.13.1, npm 12.2.3, WebView
 
 ### 1. Técnicos
 Función: administrar el personal técnico.
-- [ ] Listar con contadores (total / activos / inactivos)
-- [ ] Crear, editar, eliminar
-- [ ] Campos: nombre (máx 100), cargo (máx 50), vehículo (máx 50), estado activo/inactivo
-- [ ] Validación y mensajes en español
-- [ ] Eliminar solo si no tiene programaciones/categorías; si las tiene, impedir y sugerir marcar inactivo
+- [x] Listar con contadores (total / activos / inactivos)
+- [x] Crear, editar, eliminar
+- [x] Campos: nombre (máx 100), cargo (máx 50), vehículo (máx 50), estado activo/inactivo
+- [x] Validación y mensajes en español
+- [ ] Eliminar solo si no tiene programaciones/categorías; si las tiene, impedir y sugerir marcar inactivo (la regla y su mensaje ya están y se probaron; falta que las fases 3 y 4 creen las llaves foráneas)
 - Herramientas: tabla `tecnicos`, comandos Rust `tecnicos_*`, vista TS
 
 ### 2. Canchas
@@ -119,6 +119,10 @@ Función: no perder la información si falla el PC.
 - Mantenimiento: sin calendario obligatorio; revisión anual (`cargo audit`, `npm audit`) o ante un error.
 - Ícono provisional; el definitivo es de la fase 8.
 
+- Técnicos: los cuatro campos son obligatorios y de texto libre, como en la web (el prototipo solo exigía el nombre). Lista con los más nuevos primero.
+- La web mostraba además ID y fecha de registro; no se guardan ni se muestran.
+- `kit.css` (copia de la app): la fila elegida conserva el contraste al pasar el ratón.
+
 ## Dependencias y permisos (fase 0)
 
 - `rusqlite` (`bundled`): SQLite incluido en el `.exe`. `serde`: enviar errores a la interfaz.
@@ -127,6 +131,10 @@ Función: no perder la información si falla el PC.
 - Capabilities: ningún permiso (`permissions: []`).
 
 ## Por decidir
+
+- Fases 3 y 4: toda referencia a `tecnicos` debe declararse con `ON DELETE RESTRICT`.
+- Fase 4: un técnico sin vehículo tendrá escrito algo como "Ninguno"; definir cómo lo reconoce la sugerencia.
+- Letra "Muy grande" en la ventana inicial: la lista queda estrecha y hay que desplazarla (también pasa en el prototipo).
 
 - Fase 2: canchas no tiene campo `estado`, y sin él no se pueden marcar inactivas.
 - Fase 4: el prototipo impide el choque de cancha; las reglas dicen avisar y permitir.

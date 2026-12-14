@@ -1,9 +1,11 @@
 import { invoke } from '@tauri-apps/api/core';
 import { mensajeDeError } from './errores';
+import { avisar } from './estado';
 import './estilos/app.css';
 import { icono } from './iconos';
 import { iniciarSelectorLetra } from './letra';
 import { esSeccion, SECCIONES, seccionDe } from './secciones';
+import { mostrarTecnicos } from './tecnicos';
 
 function mostrarSeccion(): void {
   const seccion = seccionDe(location.hash);
@@ -15,6 +17,14 @@ function mostrarSeccion(): void {
     }
   });
 
+  const vista = document.querySelector('#vista');
+  if (!vista) {
+    return;
+  }
+  if (seccion === 'tecnicos') {
+    mostrarTecnicos(vista);
+    return;
+  }
   const barra = document.createElement('div');
   barra.className = 'barra';
   const titulo = document.createElement('h1');
@@ -24,24 +34,26 @@ function mostrarSeccion(): void {
   const cuerpo = document.createElement('div');
   cuerpo.className = 'cuerpo';
   cuerpo.textContent = 'Esta sección todavía no está disponible.';
-
-  document.querySelector('#vista')?.replaceChildren(barra, cuerpo);
+  vista.replaceChildren(barra, cuerpo);
 }
 
 async function comprobarBase(): Promise<void> {
-  const estado = document.querySelector('#estado');
-  if (!estado) {
-    return;
-  }
   try {
     await invoke('comprobar_base');
-    estado.textContent = 'Listo.';
+    avisar('Listo.');
   } catch (error) {
-    estado.textContent = mensajeDeError(error);
-    estado.classList.add('error');
+    avisar(mensajeDeError(error), true);
   }
 }
 
+// Ctrl+N: agregar en la sección abierta.
+document.addEventListener('keydown', (evento) => {
+  const hayDialogo = document.querySelector('dialog[open]') !== null;
+  if (evento.ctrlKey && evento.key.toLowerCase() === 'n' && !hayDialogo) {
+    evento.preventDefault();
+    document.querySelector<HTMLButtonElement>('#nuevo')?.click();
+  }
+});
 document.querySelectorAll<HTMLAnchorElement>('[data-ico]').forEach((enlace) => {
   const nombre = enlace.dataset.ico ?? '';
   if (esSeccion(nombre)) {

@@ -3,6 +3,7 @@
 
 mod base_datos;
 mod error;
+mod tecnicos;
 
 use std::sync::Mutex;
 
@@ -11,18 +12,56 @@ use tauri::{App, Manager, State};
 use tauri_plugin_log::{RotationStrategy, Target, TargetKind};
 
 use crate::error::ErrorApp;
+use crate::tecnicos::{DatosTecnico, Tecnico};
 
 const TAMANO_MAXIMO_LOG: u128 = 1_000_000;
 
 /// Si la base no abre, la app abre igual y muestra el motivo en pantalla.
 struct Base(Result<Mutex<Connection>, ErrorApp>);
 
-#[tauri::command]
-fn comprobar_base(base: State<'_, Base>) -> Result<(), ErrorApp> {
+/// Todos los comandos pasan por aquí: toma la conexión y registra los fallos técnicos.
+fn con_base<T>(
+    base: &Base,
+    operacion: &str,
+    accion: impl FnOnce(&Connection) -> Result<T, ErrorApp>,
+) -> Result<T, ErrorApp> {
     let conexion = base.0.as_ref().map_err(|error| *error)?;
     let conexion = conexion.lock().map_err(|_| ErrorApp::BaseDatos(None))?;
-    base_datos::version(&conexion)?;
-    Ok(())
+    accion(&conexion).inspect_err(|error| {
+        if !matches!(error, ErrorApp::Aviso(_)) {
+            log::error!("{operacion}: {error:?}");
+        }
+    })
+}
+
+#[tauri::command]
+fn comprobar_base(base: State<'_, Base>) -> Result<(), ErrorApp> {
+    con_base(&base, "comprobar_base", |conexion| {
+        base_datos::version(conexion).map(|_| ())
+    })
+}
+
+#[tauri::command]
+fn tecnicos_listar(base: State<'_, Base>) -> Result<Vec<Tecnico>, ErrorApp> {
+    con_base(&base, "tecnicos_listar", tecnicos::listar)
+}
+
+#[tauri::command]
+fn tecnicos_guardar(
+    base: State<'_, Base>,
+    id: Option<i64>,
+    datos: DatosTecnico,
+) -> Result<i64, ErrorApp> {
+    con_base(&base, "tecnicos_guardar", |conexion| {
+        tecnicos::guardar(conexion, id, &datos)
+    })
+}
+
+#[tauri::command]
+fn tecnicos_eliminar(base: State<'_, Base>, id: i64) -> Result<(), ErrorApp> {
+    con_base(&base, "tecnicos_eliminar", |conexion| {
+        tecnicos::eliminar(conexion, id)
+    })
 }
 
 fn abrir_base(app: &App) -> Result<Mutex<Connection>, ErrorApp> {
@@ -52,6 +91,11 @@ fn main() -> tauri::Result<()> {
             app.manage(Base(base));
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![comprobar_base])
+        .invoke_handler(tauri::generate_handler![
+            comprobar_base,
+            tecnicos_listar,
+            tecnicos_guardar,
+            tecnicos_eliminar
+        ])
         .run(tauri::generate_context!())
 }

@@ -242,7 +242,7 @@ tbody tr {
 .lista tbody tr:hover {
   background: var(--azul-100);
 }
-.lista tr[aria-selected='true'] {
+.lista tbody tr[aria-selected='true'] {
   background: var(--azul-700);
   color: var(--blanco);
 }
