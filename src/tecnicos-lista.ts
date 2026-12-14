@@ -1,3 +1,4 @@
+import { celdaPrincipal, crear } from './celdas';
 import { icono } from './iconos';
 import type { Tecnico } from './tipos';
 
@@ -29,24 +30,6 @@ export function iniciales(nombre: string): string {
     .toLocaleUpperCase('es');
 }
 
-function crear(etiqueta: string, clase: string, texto: string): HTMLElement {
-  const elemento = document.createElement(etiqueta);
-  elemento.className = clase;
-  elemento.textContent = texto;
-  return elemento;
-}
-
-function celdaPersona(tecnico: Tecnico): HTMLElement {
-  const persona = crear('div', 'persona', '');
-  const circulo = crear('span', 'inicial', iniciales(tecnico.nombre));
-  circulo.setAttribute('aria-hidden', 'true');
-  const boton = document.createElement('button');
-  boton.type = 'button';
-  boton.append(crear('strong', '', tecnico.nombre), crear('small', '', tecnico.cargo));
-  persona.append(circulo, boton);
-  return persona;
-}
-
 // Icono y palabra juntos: el color no es la única señal.
 function sello(si: boolean, texto: string): HTMLElement {
   const marca = crear('span', si ? 'sello' : 'sello inactivo', '');
@@ -55,11 +38,10 @@ function sello(si: boolean, texto: string): HTMLElement {
   return marca;
 }
 
-export function crearFila(tecnico: Tecnico, esElegido: boolean): HTMLTableRowElement {
+export function crearFila(tecnico: Tecnico): HTMLTableRowElement {
   const fila = document.createElement('tr');
-  fila.dataset.id = String(tecnico.id);
-  fila.setAttribute('aria-selected', String(esElegido));
-  fila.insertCell().append(celdaPersona(tecnico));
+  const letras = document.createTextNode(iniciales(tecnico.nombre));
+  fila.insertCell().append(celdaPrincipal(letras, tecnico.nombre, tecnico.cargo));
   fila.insertCell().append(sello(tecnico.tieneVehiculo, tecnico.tieneVehiculo ? 'Sí' : 'No'));
   fila.insertCell().append(sello(tecnico.estado, textoEstado(tecnico)));
   return fila;

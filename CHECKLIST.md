@@ -50,9 +50,9 @@ Función: administrar el personal técnico.
 
 ### 2. Canchas
 Función: administrar las sedes/canchas.
-- [ ] Listar, crear, editar, eliminar
-- [ ] Campos: nombre, dirección
-- [ ] Eliminar solo si no tiene programaciones; si las tiene, impedir (canchas no tiene campo estado: evaluar agregarlo)
+- [x] Listar, crear, editar, eliminar
+- [x] Campos: nombre (máx 100), dirección (máx 150), ambos obligatorios. Sin estado.
+- [ ] Eliminar solo si no tiene programaciones (la regla y su mensaje ya están y se probaron; falta que la fase 4 cree la llave foránea)
 - Herramientas: tabla `canchas`, comandos Rust `canchas_*`
 
 ### 3. Categorías
@@ -125,6 +125,9 @@ Función: no perder la información si falla el PC.
 - La web mostraba además ID y fecha de registro; no se guardan ni se muestran.
 - `kit.css` (copia de la app): la fila elegida conserva el contraste al pasar el ratón.
 
+- Canchas: sin estado (decisión del usuario). Los límites son los del prototipo; la web admitía 255.
+- Las pantallas de lista + formulario comparten `modulo.ts` y `ficha.ts`; cada módulo solo define sus campos y columnas.
+
 ## Dependencias y permisos (fase 0)
 
 - `rusqlite` (`bundled`): SQLite incluido en el `.exe`. `serde`: enviar errores a la interfaz.
@@ -134,9 +137,8 @@ Función: no perder la información si falla el PC.
 
 ## Por decidir
 
-- Fases 3 y 4: toda referencia a `tecnicos` debe declararse con `ON DELETE RESTRICT`.
+- Fases 3 y 4: toda referencia a `tecnicos` o `canchas` debe declararse con `ON DELETE RESTRICT`.
 
-- Fase 2: canchas no tiene campo `estado`, y sin él no se pueden marcar inactivas.
 - Fase 4: el prototipo impide el choque de cancha; las reglas dicen avisar y permitir.
 - Fase 4: el prototipo usa una planilla canchas × días; el pedido pide FullCalendar (mes, semana, día).
 - Fase 4: comprobar los estilos que inyecta FullCalendar contra la CSP.

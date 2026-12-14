@@ -1,11 +1,17 @@
 import { invoke } from '@tauri-apps/api/core';
+import { mostrarCanchas } from './canchas';
 import { mensajeDeError } from './errores';
 import { avisar } from './estado';
 import './estilos/app.css';
 import { icono } from './iconos';
 import { iniciarSelectorLetra } from './letra';
-import { esSeccion, SECCIONES, seccionDe } from './secciones';
+import { esSeccion, SECCIONES, seccionDe, type Seccion } from './secciones';
 import { mostrarTecnicos } from './tecnicos';
+
+const PANTALLAS: Partial<Record<Seccion, (vista: Element) => void>> = {
+  tecnicos: mostrarTecnicos,
+  canchas: mostrarCanchas,
+};
 
 function mostrarSeccion(): void {
   const seccion = seccionDe(location.hash);
@@ -21,8 +27,9 @@ function mostrarSeccion(): void {
   if (!vista) {
     return;
   }
-  if (seccion === 'tecnicos') {
-    mostrarTecnicos(vista);
+  const pantalla = PANTALLAS[seccion];
+  if (pantalla) {
+    pantalla(vista);
     return;
   }
   const barra = document.createElement('div');

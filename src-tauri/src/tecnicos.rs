@@ -2,6 +2,7 @@ use rusqlite::{params, Connection, ErrorCode};
 use serde::{Deserialize, Serialize};
 
 use crate::error::ErrorApp;
+use crate::validacion::texto;
 
 const MAXIMO_NOMBRE: usize = 100;
 /// Debe coincidir con la restricción de la migración 002.
@@ -71,15 +72,12 @@ pub fn guardar(
 
 /// Devuelve el nombre sin espacios sobrantes y el cargo comprobado.
 fn validar(datos: &DatosTecnico) -> Result<(&str, &str), ErrorApp> {
-    let nombre = datos.nombre.trim();
-    if nombre.is_empty() {
-        return Err(ErrorApp::Aviso("El nombre es obligatorio."));
-    }
-    if nombre.chars().count() > MAXIMO_NOMBRE {
-        return Err(ErrorApp::Aviso(
-            "El nombre no puede tener más de 100 caracteres.",
-        ));
-    }
+    let nombre = texto(
+        &datos.nombre,
+        MAXIMO_NOMBRE,
+        "El nombre es obligatorio.",
+        "El nombre no puede tener más de 100 caracteres.",
+    )?;
     if !CARGOS.contains(&datos.cargo.as_str()) {
         return Err(ErrorApp::Aviso("Elija un cargo de la lista."));
     }

@@ -2,8 +2,10 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod base_datos;
+mod canchas;
 mod error;
 mod tecnicos;
+mod validacion;
 
 use std::sync::Mutex;
 
@@ -11,6 +13,7 @@ use rusqlite::Connection;
 use tauri::{App, Manager, State};
 use tauri_plugin_log::{RotationStrategy, Target, TargetKind};
 
+use crate::canchas::{Cancha, DatosCancha};
 use crate::error::ErrorApp;
 use crate::tecnicos::{DatosTecnico, Tecnico};
 
@@ -64,6 +67,29 @@ fn tecnicos_eliminar(base: State<'_, Base>, id: i64) -> Result<(), ErrorApp> {
     })
 }
 
+#[tauri::command]
+fn canchas_listar(base: State<'_, Base>) -> Result<Vec<Cancha>, ErrorApp> {
+    con_base(&base, "canchas_listar", canchas::listar)
+}
+
+#[tauri::command]
+fn canchas_guardar(
+    base: State<'_, Base>,
+    id: Option<i64>,
+    datos: DatosCancha,
+) -> Result<i64, ErrorApp> {
+    con_base(&base, "canchas_guardar", |conexion| {
+        canchas::guardar(conexion, id, &datos)
+    })
+}
+
+#[tauri::command]
+fn canchas_eliminar(base: State<'_, Base>, id: i64) -> Result<(), ErrorApp> {
+    con_base(&base, "canchas_eliminar", |conexion| {
+        canchas::eliminar(conexion, id)
+    })
+}
+
 fn abrir_base(app: &App) -> Result<Mutex<Connection>, ErrorApp> {
     let carpeta = app
         .path()
@@ -95,7 +121,10 @@ fn main() -> tauri::Result<()> {
             comprobar_base,
             tecnicos_listar,
             tecnicos_guardar,
-            tecnicos_eliminar
+            tecnicos_eliminar,
+            canchas_listar,
+            canchas_guardar,
+            canchas_eliminar
         ])
         .run(tauri::generate_context!())
 }
