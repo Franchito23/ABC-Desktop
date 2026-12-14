@@ -66,7 +66,7 @@ export function llenarListas(
     '',
     asignables.map((t) => [
       t.id,
-      `${t.nombre} · ${t.tieneVehiculo ? 'con' : 'sin'} vehículo${t.estado ? '' : ' (inactivo)'}`,
+      `${t.nombre} · ${t.cargo} · ${t.tieneVehiculo ? 'con' : 'sin'} vehículo${t.estado ? '' : ' (inactivo)'}`,
     ]),
   );
 }
