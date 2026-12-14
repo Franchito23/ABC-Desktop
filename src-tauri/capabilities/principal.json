@@ -1,0 +1,6 @@
+{
+  "identifier": "principal",
+  "description": "Ventana principal: solo los comandos propios, sin permisos de plugins.",
+  "windows": ["principal"],
+  "permissions": []
+}

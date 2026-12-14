@@ -1,0 +1,5 @@
+/* Tailwind sin preflight: los estilos base son los de kit.css. */
+@layer theme, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import './kit.css';

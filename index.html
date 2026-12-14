@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ABC</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <nav class="menu" aria-label="Secciones">
+      <strong>ABC</strong>
+      <a href="#inicio" data-ico="inicio">Inicio</a>
+      <a href="#tecnicos" data-ico="tecnicos">Técnicos</a>
+      <a href="#canchas" data-ico="canchas">Canchas</a>
+      <a href="#categorias" data-ico="categorias">Categorías</a>
+      <a href="#programacion" data-ico="programacion">Programación</a>
+      <a href="#respaldo" data-ico="respaldo">Respaldo</a>
+      <div class="letra" role="group" aria-label="Tamaño de letra">
+        Tamaño de letra
+        <div>
+          <button type="button" data-letra="" aria-label="Normal">A</button>
+          <button type="button" data-letra="grande" aria-label="Grande">A</button>
+          <button type="button" data-letra="enorme" aria-label="Muy grande">A</button>
+        </div>
+      </div>
+    </nav>
+    <main id="vista"></main>
+    <div class="estado" id="estado" role="status">Abriendo…</div>
+    <script type="module" src="/src/principal.ts"></script>
+  </body>
+</html>

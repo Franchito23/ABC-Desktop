@@ -1,2 +1,8 @@
 diseno/
 ESTANDARES.md
+node_modules/
+dist/
+target/
+src-tauri/gen/
+*.sqlite
+*.log

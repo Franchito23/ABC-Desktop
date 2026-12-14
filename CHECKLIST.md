@@ -33,11 +33,11 @@ Entorno de desarrollo detectado: Rust 1.100.1, Node 26.13.1, npm 12.2.3, WebView
 ## Módulos
 
 ### 0. Base del proyecto
-- [ ] Crear esqueleto Tauri 2 + Vite + TypeScript + Tailwind
-- [ ] Layout general con menú lateral (Inicio, Técnicos, Canchas, Categorías, Programación, Respaldo)
-- [ ] Capa de acceso a SQLite y sistema de migraciones al arrancar
-- [ ] Manejo de errores uniforme (Rust → mensaje en español en pantalla)
-- [ ] Verificar que no queda ninguna petición de red (CSP estricta sin orígenes externos)
+- [x] Crear esqueleto Tauri 2 + Vite + TypeScript + Tailwind
+- [x] Layout general con menú lateral (Inicio, Técnicos, Canchas, Categorías, Programación, Respaldo)
+- [x] Capa de acceso a SQLite y sistema de migraciones al arrancar
+- [x] Manejo de errores uniforme (Rust → mensaje en español en pantalla)
+- [x] Verificar que no queda ninguna petición de red (CSP estricta sin orígenes externos)
 
 ### 1. Técnicos
 Función: administrar el personal técnico.
@@ -111,3 +111,25 @@ Función: no perder la información si falla el PC.
 - Eliminar con programaciones asociadas: impedir y sugerir inactivar.
 - Respaldo automático: últimos 10 al cerrar.
 - Fechas en formato dd/mm/aaaa (supuesto, confirmar si no aplica).
+- Orden del menú: el de este checklist (Programación después de Categorías), no el del prototipo.
+- Identificador `com.abc.escritorio`: define la carpeta de datos en `AppData`; no cambiarlo después de entregar.
+- Tailwind sin *preflight*: los estilos base son los de `kit.css`.
+- `diseno/` no está en git, así que la app usa una copia: `src/estilos/kit.css`. Sus `rgb()` de diálogos pasaron a variables de `:root`.
+- TypeScript 6.0.3 (no 7): `typescript-eslint` aún no admite la 7. `skipLibCheck` para no revisar tipos de terceros.
+- Mantenimiento: sin calendario obligatorio; revisión anual (`cargo audit`, `npm audit`) o ante un error.
+- Ícono provisional; el definitivo es de la fase 8.
+
+## Dependencias y permisos (fase 0)
+
+- `rusqlite` (`bundled`): SQLite incluido en el `.exe`. `serde`: enviar errores a la interfaz.
+- `log` + `tauri-plugin-log`: log en disco con rotación (1 MB).
+- `@tauri-apps/api`: llamar comandos de Rust. `vite`, `typescript`, `tailwindcss`: compilación. `vitest`, `eslint`, `typescript-eslint`, `prettier`: verificaciones.
+- Capabilities: ningún permiso (`permissions: []`).
+
+## Por decidir
+
+- Fase 2: canchas no tiene campo `estado`, y sin él no se pueden marcar inactivas.
+- Fase 4: el prototipo impide el choque de cancha; las reglas dicen avisar y permitir.
+- Fase 4: el prototipo usa una planilla canchas × días; el pedido pide FullCalendar (mes, semana, día).
+- Fase 4: comprobar los estilos que inyecta FullCalendar contra la CSP.
+- Fase 8: impedir dos ventanas de la app abiertas a la vez.
