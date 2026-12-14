@@ -4,7 +4,13 @@
 mod base_datos;
 mod canchas;
 mod categorias;
+mod choques;
+mod comandos_programacion;
 mod error;
+mod programacion;
+#[cfg(test)]
+mod programacion_pruebas;
+mod sugerencia;
 mod tecnicos;
 mod validacion;
 
@@ -152,7 +158,11 @@ fn main() -> tauri::Result<()> {
             canchas_eliminar,
             categorias_listar,
             categorias_guardar,
-            categorias_eliminar
+            categorias_eliminar,
+            comandos_programacion::programacion_listar,
+            comandos_programacion::programacion_guardar,
+            comandos_programacion::programacion_eliminar,
+            comandos_programacion::programacion_sugerir
         ])
         .run(tauri::generate_context!())
 }

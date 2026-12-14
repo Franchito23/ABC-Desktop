@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
+import { hacerBuscable } from './combo';
 import { confirmarEliminar } from './dialogo';
 import { mensajeDeError } from './errores';
 import { avisar } from './estado';
@@ -119,6 +120,7 @@ export function mostrarFicha<T extends Registro>(
   if (registro) {
     llenar(formulario, definicion.valores(registro));
   }
+  formulario.querySelectorAll<HTMLSelectElement>('select[data-buscable]').forEach(hacerBuscable);
   // Cancelar y Eliminar solo tienen sentido al editar.
   formulario.querySelectorAll<HTMLButtonElement>('button[type=button]').forEach((boton) => {
     boton.hidden = !registro;

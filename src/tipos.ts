@@ -33,3 +33,19 @@ export interface Categoria extends DatosCategoria, Registro {
   tecnico: string;
   tecnicoActivo: boolean;
 }
+
+export interface DatosEvento {
+  canchaId: number;
+  categoriaId: number;
+  tipo: string;
+  fecha: string;
+  horaInicio: string;
+  horaFin: string;
+  tecnicos: number[];
+}
+
+export interface Evento extends DatosEvento {
+  id: number;
+  cancha: string;
+  categoria: string;
+}

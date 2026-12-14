@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>ABC</title>
+    <!-- FullCalendar escribe aquí sus estilos; Tauri autoriza esta etiqueta en la CSP. -->
+    <style data-fullcalendar></style>
     <link rel="icon" href="data:," />
   </head>
   <body>
@@ -26,6 +28,7 @@
     </nav>
     <main id="vista"></main>
     <div class="estado" id="estado" role="status">Abriendo…</div>
+    <dialog id="dlg-evento" aria-labelledby="evento-titulo"></dialog>
     <dialog id="dlg" aria-labelledby="dlg-titulo"></dialog>
     <script type="module" src="/src/principal.ts"></script>
   </body>

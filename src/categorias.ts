@@ -10,7 +10,7 @@ const CAMPOS = `<div><label for="c-nombre">Nombre</label>
   <div><label for="c-prefijo">Prefijo</label>
     <input id="c-prefijo" name="prefijo" maxlength="10" required autocomplete="off"></div>
   <div><label for="c-tecnico">Técnico principal</label>
-    <select id="c-tecnico" name="tecnico" required></select></div>
+    <select id="c-tecnico" name="tecnico" data-buscable></select></div>
   <div><label for="c-estado">Estado</label>
     <select id="c-estado" name="estado">
       <option value="1">Activa</option>
@@ -23,7 +23,9 @@ function ofrecerTecnicos(formulario: HTMLFormElement, activos: Tecnico[]): void 
   const inicial = activos.length ? 'Elija un técnico' : 'Primero agregue un técnico activo';
   lista?.replaceChildren(
     new Option(inicial, ''),
-    ...activos.map((t) => new Option(t.nombre, String(t.id))),
+    ...[...activos]
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+      .map((t) => new Option(t.nombre, String(t.id))),
   );
 }
 

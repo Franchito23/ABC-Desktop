@@ -6,6 +6,7 @@ import { avisar } from './estado';
 import './estilos/app.css';
 import { icono } from './iconos';
 import { iniciarSelectorLetra } from './letra';
+import { mostrarProgramacion } from './programacion';
 import { esSeccion, SECCIONES, seccionDe, type Seccion } from './secciones';
 import { mostrarTecnicos } from './tecnicos';
 
@@ -13,6 +14,7 @@ const PANTALLAS: Partial<Record<Seccion, (vista: Element) => void>> = {
   tecnicos: mostrarTecnicos,
   canchas: mostrarCanchas,
   categorias: mostrarCategorias,
+  programacion: mostrarProgramacion,
 };
 
 function mostrarSeccion(): void {

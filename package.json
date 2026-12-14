@@ -12,7 +12,12 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@tauri-apps/api": "2.13.0"
+    "@fullcalendar/core": "6.1.22",
+    "@fullcalendar/daygrid": "6.1.22",
+    "@fullcalendar/interaction": "6.1.22",
+    "@fullcalendar/timegrid": "6.1.22",
+    "@tauri-apps/api": "2.13.0",
+    "tom-select": "2.7.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

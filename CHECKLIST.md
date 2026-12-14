@@ -45,14 +45,14 @@ Función: administrar el personal técnico.
 - [x] Crear, editar, eliminar
 - [x] Campos: nombre (máx 100), cargo (lista), ¿tiene vehículo? (sí/no), estado activo/inactivo
 - [x] Validación y mensajes en español
-- [ ] Eliminar solo si no tiene programaciones/categorías; si las tiene, impedir y sugerir marcar inactivo (la regla y su mensaje ya están y se probaron; falta que las fases 3 y 4 creen las llaves foráneas)
+- [x] Eliminar solo si no tiene programaciones/categorías; si las tiene, impedir y sugerir marcar inactivo
 - Herramientas: tabla `tecnicos`, comandos Rust `tecnicos_*`, vista TS
 
 ### 2. Canchas
 Función: administrar las sedes/canchas.
 - [x] Listar, crear, editar, eliminar
 - [x] Campos: nombre (máx 100), dirección (máx 150), ambos obligatorios. Sin estado.
-- [ ] Eliminar solo si no tiene programaciones (la regla y su mensaje ya están y se probaron; falta que la fase 4 cree la llave foránea)
+- [x] Eliminar solo si no tiene programaciones
 - Herramientas: tabla `canchas`, comandos Rust `canchas_*`
 
 ### 3. Categorías
@@ -60,19 +60,19 @@ Función: administrar categorías y su técnico principal.
 - [x] Listar, crear, editar, eliminar
 - [x] Campos: nombre (máx 100), prefijo (máx 10), técnico principal (obligatorio), estado
 - [x] Selector de técnico (solo activos)
-- [ ] Eliminar solo si no tiene programaciones; si las tiene, impedir y sugerir inactivar (la regla y su mensaje ya están; falta que la fase 4 cree la llave foránea)
+- [x] Eliminar solo si no tiene programaciones; si las tiene, impedir y sugerir inactivar
 - Herramientas: tabla `categorias` con FK a `tecnicos`
 
 ### 4. Programación (módulo central)
 Función: agendar eventos en un calendario.
-- [ ] Calendario con vistas mes / semana / día (FullCalendar, local)
-- [ ] Crear evento: cancha, categoría, tipo (entreno, partido, físico, personalizado, reunión), fecha, hora inicio/fin, técnicos
-- [ ] Editar, eliminar y mover/redimensionar evento arrastrando
-- [ ] Validación: hora fin > hora inicio, al menos 1 técnico
-- [ ] **Nuevo:** detectar choque de cancha en el mismo horario → advertir y permitir guardar si el usuario confirma
-- [ ] **Nuevo:** detectar cruce de horario de un técnico → advertir y permitir
-- [ ] Sugerencia de técnicos: principal = el de la categoría; hasta 3 auxiliares libres (ventana ±3 h el mismo día), priorizando quienes tienen vehículo
-- [ ] Eventos con técnicos asignados (tabla pivote `programacion_tecnico`)
+- [x] Calendario con vistas mes / semana / día (FullCalendar, local)
+- [x] Crear evento: cancha, categoría, tipo (entreno, partido, físico, personalizado, reunión), fecha, hora inicio/fin, técnicos
+- [x] Editar, eliminar y mover/redimensionar evento arrastrando
+- [x] Validación: hora fin > hora inicio, al menos 1 técnico
+- [x] detectar choque de cancha en el mismo horario → advertir y permitir guardar si el usuario confirma
+- [x] detectar cruce de horario de un técnico → advertir y permitir
+- [x] Sugerencia de técnicos: principal = el de la categoría; hasta 3 auxiliares libres (ventana ±3 h el mismo día), priorizando quienes tienen vehículo
+- [x] Eventos con técnicos asignados (tabla pivote `programacion_tecnico`)
 - Herramientas: tablas `programaciones` + `programacion_tecnico`, FullCalendar, transacciones SQLite
 
 ### 5. Exportar PDF
@@ -130,18 +130,20 @@ Función: no perder la información si falla el PC.
 
 - Categorías: si su técnico principal queda inactivo, la lista lo marca "(inactivo)" y para guardar cambios hay que elegir uno activo.
 
+- Programación: calendario de FullCalendar con vistas Mes / Semana / Día (opción elegida por el usuario), no la planilla del prototipo. Choque de cancha: avisar y permitir.
+- Programación: la sugerencia considera ocupado a quien tiene un evento a menos de 3 h de cualquier momento del nuevo (la web solo miraba la hora de inicio). Sin columna `estado`.
+- Programación: no se incluyó arrastrar categorías desde una lista lateral, que tenía la web.
+- Listas con búsqueda (Tom Select) donde la lista crece: técnico, categoría, cancha y técnicos del evento. Cargo, estado y tipo siguen como listas normales.
+- FullCalendar y CSP: sus estilos entran en `<style data-fullcalendar>` de `index.html`, que Tauri autoriza; `vite.config.ts` quita su fuente de íconos (no se usa: los botones llevan palabras). Verificar de nuevo al actualizar la librería.
+
 ## Dependencias y permisos (fase 0)
 
 - `rusqlite` (`bundled`): SQLite incluido en el `.exe`. `serde`: enviar errores a la interfaz.
 - `log` + `tauri-plugin-log`: log en disco con rotación (1 MB).
 - `@tauri-apps/api`: llamar comandos de Rust. `vite`, `typescript`, `tailwindcss`: compilación. `vitest`, `eslint`, `typescript-eslint`, `prettier`: verificaciones.
+- `@fullcalendar/*` 6: el calendario pedido. `tom-select`: escribir para buscar en listas largas (la opción nativa no filtra; no usa jQuery ni internet).
 - Capabilities: ningún permiso (`permissions: []`).
 
 ## Por decidir
 
-- Fase 4: toda referencia a `tecnicos`, `canchas` o `categorias` debe declararse con `ON DELETE RESTRICT`.
-
-- Fase 4: el prototipo impide el choque de cancha; las reglas dicen avisar y permitir.
-- Fase 4: el prototipo usa una planilla canchas × días; el pedido pide FullCalendar (mes, semana, día).
-- Fase 4: comprobar los estilos que inyecta FullCalendar contra la CSP.
 - Fase 8: impedir dos ventanas de la app abiertas a la vez.

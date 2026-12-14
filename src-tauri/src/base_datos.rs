@@ -10,6 +10,7 @@ const MIGRACIONES: &[&str] = &[
     include_str!("../migraciones/002_tecnicos_listas.sql"),
     include_str!("../migraciones/003_canchas.sql"),
     include_str!("../migraciones/004_categorias.sql"),
+    include_str!("../migraciones/005_programaciones.sql"),
 ];
 
 pub fn abrir(ruta: &Path) -> Result<Connection, ErrorApp> {
