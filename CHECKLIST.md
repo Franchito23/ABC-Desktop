@@ -24,11 +24,11 @@ Estado: `[ ]` pendiente · `[x]` hecho. Las herramientas son **propuestas**, se 
 | Interfaz | **HTML + TypeScript sin framework** + **Vite** | Mínimo peso; el CRUD no justifica React/Vue |
 | Estilos | **Tailwind CSS 4** | Ya usado en el proyecto actual |
 | Calendario | **FullCalendar 6** (npm, local) | Ya usado en el proyecto actual |
-| Alertas/diálogos | **SweetAlert2** (npm, local) o `<dialog>` nativo | A decidir; evitar jQuery y Select2 |
-| PDF | A decidir: impresión a PDF desde la ventana vs. `genpdf` en Rust | Ver módulo PDF |
+| Alertas/diálogos | **`<dialog>` nativo** | Decidido: cero dependencias; sin jQuery ni Select2 |
+| PDF | **Impresión a PDF desde la ventana** | Decidido: simple y liviano |
 | Empaquetado | `tauri build` (NSIS) | Instalador `.exe` |
 
-Entorno de desarrollo detectado: Rust 1.100.1, Node 26.13.1, npm 12.2.3, WebView2 159 y Visual Studio Installer presentes. Falta confirmar que estén las *Build Tools de C++* (`MSVC` + Windows SDK).
+Entorno de desarrollo detectado: Rust 1.100.1, Node 26.13.1, npm 12.2.3, WebView2 159 y Visual Studio Installer presentes. Build Tools de C++ (VS 2022) y Windows SDK 10.0.26100 confirmados: se puede compilar.
 
 ## Módulos
 
@@ -45,14 +45,14 @@ Función: administrar el personal técnico.
 - [ ] Crear, editar, eliminar
 - [ ] Campos: nombre (máx 100), cargo (máx 50), vehículo (máx 50), estado activo/inactivo
 - [ ] Validación y mensajes en español
-- [ ] Impedir o advertir al eliminar un técnico con programaciones/categorías asociadas
+- [ ] Eliminar solo si no tiene programaciones/categorías; si las tiene, impedir y sugerir marcar inactivo
 - Herramientas: tabla `tecnicos`, comandos Rust `tecnicos_*`, vista TS
 
 ### 2. Canchas
 Función: administrar las sedes/canchas.
 - [ ] Listar, crear, editar, eliminar
 - [ ] Campos: nombre, dirección
-- [ ] Impedir o advertir al eliminar una cancha con programaciones
+- [ ] Eliminar solo si no tiene programaciones; si las tiene, impedir (canchas no tiene campo estado: evaluar agregarlo)
 - Herramientas: tabla `canchas`, comandos Rust `canchas_*`
 
 ### 3. Categorías
@@ -60,6 +60,7 @@ Función: administrar categorías y su técnico principal.
 - [ ] Listar, crear, editar, eliminar
 - [ ] Campos: nombre, prefijo (máx 10), técnico principal (obligatorio), estado
 - [ ] Selector de técnico (solo activos)
+- [ ] Eliminar solo si no tiene programaciones; si las tiene, impedir y sugerir inactivar
 - Herramientas: tabla `categorias` con FK a `tecnicos`
 
 ### 4. Programación (módulo central)
@@ -68,7 +69,8 @@ Función: agendar eventos en un calendario.
 - [ ] Crear evento: cancha, categoría, tipo (entreno, partido, físico, personalizado, reunión), fecha, hora inicio/fin, técnicos
 - [ ] Editar, eliminar y mover/redimensionar evento arrastrando
 - [ ] Validación: hora fin > hora inicio, al menos 1 técnico
-- [ ] **Nuevo:** detectar choque de cancha en el mismo horario (el sistema anterior no lo hacía)
+- [ ] **Nuevo:** detectar choque de cancha en el mismo horario → advertir y permitir guardar si el usuario confirma
+- [ ] **Nuevo:** detectar cruce de horario de un técnico → advertir y permitir
 - [ ] Sugerencia de técnicos: principal = el de la categoría; hasta 3 auxiliares libres (ventana ±3 h el mismo día), priorizando quienes tienen vehículo
 - [ ] Eventos con técnicos asignados (tabla pivote `programacion_tecnico`)
 - Herramientas: tablas `programaciones` + `programacion_tecnico`, FullCalendar, transacciones SQLite
@@ -78,19 +80,19 @@ Función: imprimir/guardar la programación de un rango de fechas, agrupada por 
 - [ ] Selector de rango de fechas (fin ≥ inicio)
 - [ ] Contenido: hora, cancha, categoría, tipo, técnico principal, auxiliares
 - [ ] Guardar el PDF en una carpeta elegida por el usuario
-- [ ] **Decisión pendiente:** impresión desde la ventana (simple, ligera) vs. `genpdf` en Rust (más control, más trabajo)
+- Decidido: se imprime desde la ventana (HTML con `@media print`), sin `genpdf`.
 
 ### 6. Inicio (dashboard)
 Función: resumen rápido al abrir la app.
-- [ ] Programaciones de hoy y de los próximos días
-- [ ] Accesos directos a los módulos
-- [ ] (A definir con el usuario qué indicadores quiere ver; el anterior estaba vacío)
+- [ ] Programaciones de hoy (hora, cancha, categoría)
+- [ ] Contadores: técnicos activos, canchas, categorías
+- [ ] Accesos directos grandes a cada módulo
 
 ### 7. Respaldo y datos
 Función: no perder la información si falla el PC.
 - [ ] Botón "Exportar respaldo" (copia del `.sqlite` a USB/carpeta)
 - [ ] Botón "Restaurar respaldo" con confirmación
-- [ ] Respaldo automático al cerrar la app (últimos N, en `AppData`)
+- [ ] Respaldo automático al cerrar la app (últimos 10, en `AppData`)
 
 ### 8. Instalación y entrega
 - [ ] Ícono y nombre de la app
@@ -100,10 +102,12 @@ Función: no perder la información si falla el PC.
 - [ ] Procedimiento de actualización (reinstalar encima conserva los datos)
 - Nota: sin firma digital Windows mostrará aviso SmartScreen la primera vez.
 
-## Preguntas abiertas
+## Decisiones tomadas
 
-- Nombre definitivo de la app e ícono.
-- PDF: ¿impresión desde ventana o `genpdf`?
-- Diálogos: ¿SweetAlert2 o `<dialog>` nativo?
-- Dashboard: qué debe mostrar.
-- ¿Se necesita un idioma/formato de fecha específico (dd/mm/aaaa)?
+- Nombre: **ABC**; ícono simple con las letras ABC.
+- PDF por impresión desde la ventana; diálogos con `<dialog>` nativo.
+- Inicio: programaciones de hoy + contadores + accesos directos.
+- Choques de cancha y de técnico: advertir y permitir.
+- Eliminar con programaciones asociadas: impedir y sugerir inactivar.
+- Respaldo automático: últimos 10 al cerrar.
+- Fechas en formato dd/mm/aaaa (supuesto, confirmar si no aplica).
