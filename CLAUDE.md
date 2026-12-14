@@ -10,6 +10,8 @@ Antes de escribir, modificar o revisar código **lee completos y en este orden**
 2. `diseno/` (`kit.css`, `prototipo.html`, `prototipo.js`) — diseño visual y de interacción aprobado.
 3. `CHECKLIST.md` — módulos, herramientas y decisiones tomadas.
 
+Al retomar el trabajo, lee además `PENDIENTE.md` (dónde vamos y qué sigue) y actualízalo al cerrar la sesión.
+
 Los tres van juntos: no se hace ninguna tarea habiendo leído solo uno. Si algo del pedido contradice alguno, se avisa y se pregunta antes de seguir.
 
 ## Qué es
