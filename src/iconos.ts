@@ -9,6 +9,7 @@ const TRAZOS = {
   mas: 'M12 5v14M5 12h14',
   si: 'M4 12l5 5L20 6',
   no: 'M6 6l12 12M18 6L6 18',
+  pausa: 'M9 5v14M15 5v14',
   borrar: 'M4 7h16M10 3h4M6 7l1 14h10l1-14M10 11v6M14 11v6',
 };
 

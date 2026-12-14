@@ -2,7 +2,7 @@
 export interface DatosTecnico {
   nombre: string;
   cargo: string;
-  vehiculo: string;
+  tieneVehiculo: boolean;
   estado: boolean;
 }
 

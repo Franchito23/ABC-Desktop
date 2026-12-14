@@ -4,7 +4,8 @@ use serde::{Deserialize, Serialize};
 use crate::error::ErrorApp;
 
 const MAXIMO_NOMBRE: usize = 100;
-const MAXIMO_TEXTO: usize = 50;
+/// Debe coincidir con la restricción de la migración 002.
+const CARGOS: [&str; 4] = ["Técnico", "Auxiliar", "Preparador físico", "Coordinador"];
 const NO_EXISTE: &str = "Ese técnico ya no existe. Vuelva a abrir la sección.";
 const EN_USO: &str = "No se puede eliminar porque tiene categorías o eventos asignados. \
                       Puede marcarlo como Inactivo.";
@@ -14,7 +15,8 @@ pub struct Tecnico {
     id: i64,
     nombre: String,
     cargo: String,
-    vehiculo: String,
+    #[serde(rename = "tieneVehiculo")]
+    tiene_vehiculo: bool,
     estado: bool,
 }
 
@@ -22,19 +24,21 @@ pub struct Tecnico {
 pub struct DatosTecnico {
     nombre: String,
     cargo: String,
-    vehiculo: String,
+    #[serde(rename = "tieneVehiculo")]
+    tiene_vehiculo: bool,
     estado: bool,
 }
 
 pub fn listar(conexion: &Connection) -> Result<Vec<Tecnico>, ErrorApp> {
-    let mut consulta = conexion
-        .prepare("SELECT id, nombre, cargo, vehiculo, estado FROM tecnicos ORDER BY id DESC")?;
+    let mut consulta = conexion.prepare(
+        "SELECT id, nombre, cargo, tiene_vehiculo, estado FROM tecnicos ORDER BY id DESC",
+    )?;
     let filas = consulta.query_map([], |fila| {
         Ok(Tecnico {
             id: fila.get(0)?,
             nombre: fila.get(1)?,
             cargo: fila.get(2)?,
-            vehiculo: fila.get(3)?,
+            tiene_vehiculo: fila.get(3)?,
             estado: fila.get(4)?,
         })
     })?;
@@ -47,17 +51,17 @@ pub fn guardar(
     id: Option<i64>,
     datos: &DatosTecnico,
 ) -> Result<i64, ErrorApp> {
-    let [nombre, cargo, vehiculo] = validar(datos)?;
+    let (nombre, cargo) = validar(datos)?;
     let Some(id) = id else {
         conexion.execute(
-            "INSERT INTO tecnicos (nombre, cargo, vehiculo, estado) VALUES (?1, ?2, ?3, ?4)",
-            params![nombre, cargo, vehiculo, datos.estado],
+            "INSERT INTO tecnicos (nombre, cargo, tiene_vehiculo, estado) VALUES (?1, ?2, ?3, ?4)",
+            params![nombre, cargo, datos.tiene_vehiculo, datos.estado],
         )?;
         return Ok(conexion.last_insert_rowid());
     };
     let cambiados = conexion.execute(
-        "UPDATE tecnicos SET nombre = ?1, cargo = ?2, vehiculo = ?3, estado = ?4 WHERE id = ?5",
-        params![nombre, cargo, vehiculo, datos.estado, id],
+        "UPDATE tecnicos SET nombre = ?1, cargo = ?2, tiene_vehiculo = ?3, estado = ?4 WHERE id = ?5",
+        params![nombre, cargo, datos.tiene_vehiculo, datos.estado, id],
     )?;
     if cambiados == 0 {
         return Err(ErrorApp::Aviso(NO_EXISTE));
@@ -65,27 +69,21 @@ pub fn guardar(
     Ok(id)
 }
 
-/// Devuelve nombre, cargo y vehículo sin espacios sobrantes.
-fn validar(datos: &DatosTecnico) -> Result<[&str; 3], ErrorApp> {
-    let nombre = texto(
-        &datos.nombre,
-        MAXIMO_NOMBRE,
-        "El nombre es obligatorio.",
-        "El nombre no puede tener más de 100 caracteres.",
-    )?;
-    let cargo = texto(
-        &datos.cargo,
-        MAXIMO_TEXTO,
-        "El cargo es obligatorio.",
-        "El cargo no puede tener más de 50 caracteres.",
-    )?;
-    let vehiculo = texto(
-        &datos.vehiculo,
-        MAXIMO_TEXTO,
-        "El vehículo es obligatorio.",
-        "El vehículo no puede tener más de 50 caracteres.",
-    )?;
-    Ok([nombre, cargo, vehiculo])
+/// Devuelve el nombre sin espacios sobrantes y el cargo comprobado.
+fn validar(datos: &DatosTecnico) -> Result<(&str, &str), ErrorApp> {
+    let nombre = datos.nombre.trim();
+    if nombre.is_empty() {
+        return Err(ErrorApp::Aviso("El nombre es obligatorio."));
+    }
+    if nombre.chars().count() > MAXIMO_NOMBRE {
+        return Err(ErrorApp::Aviso(
+            "El nombre no puede tener más de 100 caracteres.",
+        ));
+    }
+    if !CARGOS.contains(&datos.cargo.as_str()) {
+        return Err(ErrorApp::Aviso("Elija un cargo de la lista."));
+    }
+    Ok((nombre, &datos.cargo))
 }
 
 /// Las llaves foráneas con `ON DELETE RESTRICT` impiden borrar a quien está en uso.
@@ -100,22 +98,6 @@ pub fn eliminar(conexion: &Connection, id: i64) -> Result<(), ErrorApp> {
     }
 }
 
-fn texto<'a>(
-    valor: &'a str,
-    maximo: usize,
-    vacio: &'static str,
-    largo: &'static str,
-) -> Result<&'a str, ErrorApp> {
-    let limpio = valor.trim();
-    if limpio.is_empty() {
-        return Err(ErrorApp::Aviso(vacio));
-    }
-    if limpio.chars().count() > maximo {
-        return Err(ErrorApp::Aviso(largo));
-    }
-    Ok(limpio)
-}
-
 #[cfg(test)]
 mod pruebas {
     use super::*;
@@ -125,7 +107,7 @@ mod pruebas {
         DatosTecnico {
             nombre: nombre.to_string(),
             cargo: "Auxiliar".to_string(),
-            vehiculo: "Moto".to_string(),
+            tiene_vehiculo: true,
             estado: true,
         }
     }
@@ -151,9 +133,9 @@ mod pruebas {
         assert!(guardar(&conexion, None, &datos("   ")).is_err());
         assert!(guardar(&conexion, None, &datos(&"ñ".repeat(101))).is_err());
         assert!(guardar(&conexion, None, &datos(&"ñ".repeat(100))).is_ok());
-        let mut sin_vehiculo = datos("Ana");
-        sin_vehiculo.vehiculo = String::new();
-        assert!(guardar(&conexion, None, &sin_vehiculo).is_err());
+        let mut otro_cargo = datos("Ana");
+        otro_cargo.cargo = "Jefe".to_string();
+        assert!(guardar(&conexion, None, &otro_cargo).is_err());
         assert_eq!(listar(&conexion).unwrap().len(), 1);
     }
 

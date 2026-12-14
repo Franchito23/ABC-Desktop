@@ -1,20 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { contarTecnicos, filtrarTecnicos } from './tecnicos-lista';
+import { contarTecnicos, filtrarTecnicos, iniciales } from './tecnicos-lista';
 
 const TECNICOS = [
-  { id: 1, nombre: 'Ána Ruiz', cargo: 'Auxiliar', vehiculo: 'Moto', estado: true },
-  { id: 2, nombre: 'Beto', cargo: 'Técnico', vehiculo: 'Carro', estado: false },
+  { id: 1, nombre: 'Ána Ruiz', cargo: 'Auxiliar', tieneVehiculo: true, estado: true },
+  { id: 2, nombre: 'Beto', cargo: 'Técnico', tieneVehiculo: false, estado: false },
 ];
 
 describe('tecnicos', () => {
   it('cuenta activos e inactivos', () => {
-    expect(contarTecnicos(TECNICOS)).toBe('Total: 2 · Activos: 1 · Inactivos: 1');
+    expect(contarTecnicos(TECNICOS)).toEqual({ total: 2, activos: 1, inactivos: 1 });
   });
 
-  it('busca en todos los campos, sin distinguir mayúsculas', () => {
+  it('busca por nombre, cargo y estado, sin distinguir mayúsculas', () => {
     expect(filtrarTecnicos(TECNICOS, ' ÁNA ')).toHaveLength(1);
-    expect(filtrarTecnicos(TECNICOS, 'carro')).toHaveLength(1);
+    expect(filtrarTecnicos(TECNICOS, 'auxiliar')).toHaveLength(1);
     expect(filtrarTecnicos(TECNICOS, 'inactivo')).toHaveLength(1);
     expect(filtrarTecnicos(TECNICOS, '')).toHaveLength(2);
+  });
+
+  it('toma como máximo dos iniciales', () => {
+    expect(iniciales('  ána maría ruiz ')).toBe('ÁM');
+    expect(iniciales('Beto')).toBe('B');
   });
 });

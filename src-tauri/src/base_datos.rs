@@ -5,7 +5,10 @@ use rusqlite::Connection;
 use crate::error::ErrorApp;
 
 /// Cada fase agrega aquí `include_str!("../migraciones/NNN_nombre.sql")`. Publicada, no se edita.
-const MIGRACIONES: &[&str] = &[include_str!("../migraciones/001_tecnicos.sql")];
+const MIGRACIONES: &[&str] = &[
+    include_str!("../migraciones/001_tecnicos.sql"),
+    include_str!("../migraciones/002_tecnicos_listas.sql"),
+];
 
 pub fn abrir(ruta: &Path) -> Result<Connection, ErrorApp> {
     let mut conexion = Connection::open(ruta)?;
@@ -74,6 +77,27 @@ mod pruebas {
         let mut conexion = Connection::open_in_memory().unwrap();
         conexion.pragma_update(None, "user_version", 5).unwrap();
         assert_eq!(preparar(&mut conexion, &[]), Err(ErrorApp::BaseMasNueva));
+    }
+
+    #[test]
+    fn la_lista_de_vehiculo_pasa_a_si_o_no_sin_perder_registros() {
+        let mut conexion = Connection::open_in_memory().unwrap();
+        preparar(&mut conexion, &MIGRACIONES[..1]).unwrap();
+        conexion
+            .execute_batch(
+                "INSERT INTO tecnicos (nombre, cargo, vehiculo) VALUES
+                 ('Ana', 'Auxiliar', 'Moto'), ('Beto', 'Técnico', 'Ninguno');",
+            )
+            .unwrap();
+        preparar(&mut conexion, MIGRACIONES).unwrap();
+        let con_vehiculo: String = conexion
+            .query_row(
+                "SELECT group_concat(tiene_vehiculo) FROM tecnicos",
+                [],
+                |f| f.get(0),
+            )
+            .unwrap();
+        assert_eq!(con_vehiculo, "1,0");
     }
 
     #[test]
