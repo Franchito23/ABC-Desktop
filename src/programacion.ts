@@ -17,9 +17,11 @@ import { guardarConAvisos } from './evento-guardar';
 import { TIPOS } from './evento-plantilla';
 import { ahoraLocal, separar, unaHoraDespues } from './fechas';
 import { icono } from './iconos';
+import { abrirExportar, type Rango } from './reporte-dialogo';
 import type { Evento } from './tipos';
 
 const PLANTILLA = `<div class="barra"><h1>Programación</h1>
+    <button type="button" class="b" id="pdf">${icono('pdf')}Exportar PDF</button>
     <button type="button" class="b principal" id="nuevo">${icono('mas')}Nuevo evento</button>
   </div>
   <div class="calendario"><div></div></div>`;
@@ -165,6 +167,12 @@ function crearCalendario(lienzo: HTMLElement): { calendario: Calendar; nuevo: ()
   return { calendario, nuevo };
 }
 
+/** Los días que muestra el calendario; `activeEnd` no se incluye. */
+function rangoVisible({ view }: Calendar): Rango {
+  const dia = (fecha: Date): string => fecha.toISOString().slice(0, 10);
+  return { desde: dia(view.activeStart), hasta: dia(new Date(view.activeEnd.getTime() - 1)) };
+}
+
 export function mostrarProgramacion(vista: Element): void {
   vista.innerHTML = PLANTILLA;
   const lienzo = vista.querySelector<HTMLElement>('.calendario > div');
@@ -173,6 +181,9 @@ export function mostrarProgramacion(vista: Element): void {
   }
   const { calendario, nuevo } = crearCalendario(lienzo);
   vista.querySelector('#nuevo')?.addEventListener('click', nuevo);
+  vista
+    .querySelector('#pdf')
+    ?.addEventListener('click', () => abrirExportar(rangoVisible(calendario)));
   calendario.render();
   const medidor = new ResizeObserver(() => calendario.updateSize());
   medidor.observe(lienzo);

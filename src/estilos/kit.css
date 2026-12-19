@@ -653,6 +653,17 @@ html[data-letra='enorme'] .sello .ico {
   white-space: nowrap;
 }
 
+/* Técnico en la lista de un evento: cargo, vehículo y si ya tiene otro encuentro */
+.tecnico-opcion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+.tecnico-opcion .sello {
+  white-space: normal;
+}
+
 /* Calendario (FullCalendar) */
 .calendario {
   flex: 1;
@@ -821,4 +832,246 @@ dialog .peligro:first-child {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+}
+
+/* Cronograma para imprimir (PDF): se arma al exportar y solo se ve al imprimir */
+:root {
+  --bloque-1-fondo: #dbe8ff;
+  --bloque-1-borde: #2f6fe4;
+  --bloque-2-fondo: #ffe6d1;
+  --bloque-2-borde: #e8741f;
+  --bloque-3-fondo: #dcf3e3;
+  --bloque-3-borde: #2f9e5b;
+  --bloque-4-fondo: #eadcf9;
+  --bloque-4-borde: #8a50cf;
+  --bloque-5-fondo: #fde0ea;
+  --bloque-5-borde: #d6477a;
+  --bloque-6-fondo: #fff2bf;
+  --bloque-6-borde: #c9970a;
+  --bloque-7-fondo: #d3f1f0;
+  --bloque-7-borde: #1b9a97;
+  --bloque-8-fondo: #e4e6ea;
+  --bloque-8-borde: #6b7280;
+}
+@page {
+  size: A4;
+  margin: 0;
+}
+#impresion {
+  display: none;
+}
+.hoja {
+  width: 100%;
+  border-collapse: collapse;
+}
+.hoja td {
+  padding: 0 1.5cm;
+  border: 0;
+}
+.hoja-titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 1.2cm 0 0.6rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: var(--azul-900);
+  color: var(--blanco);
+}
+.hoja-titulo .marca {
+  padding: 0.1rem 0.65rem;
+  border-radius: 6px;
+  background: var(--naranja-500);
+  color: var(--azul-900);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.hoja-titulo strong {
+  display: block;
+  font-size: 1.15rem;
+}
+.hoja-titulo .rango {
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+.hoja-pie {
+  display: flex;
+  justify-content: space-between;
+  height: 1.2cm;
+  padding-top: 0.35cm;
+  font-size: 0.75rem;
+  color: var(--azul-500);
+}
+.dia h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 1.1rem 0 0.5rem;
+  font-size: 1.05rem;
+  break-after: avoid;
+}
+.dia h2::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: var(--naranja-500);
+}
+.bloque {
+  display: grid;
+  grid-template-columns: 6.2rem 1fr;
+  gap: 0.9rem;
+  margin-bottom: 0.6rem;
+  padding: 0.6rem 0.8rem 0.6rem 0;
+  border-left: 0.5rem solid var(--borde);
+  border-radius: 8px;
+  background: var(--fondo);
+  break-inside: avoid;
+}
+.bloque .hora {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  text-align: center;
+}
+.bloque .hora strong {
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+.bloque .hora .franja {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.bloque .hora small {
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+}
+.bloque h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.bloque .mapa {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+}
+.bloque .direccion {
+  color: var(--azul-700);
+  text-decoration: underline;
+}
+.encuentros {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.encuentro {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.1rem 0.6rem;
+  align-items: center;
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  background: var(--blanco);
+}
+.encuentro .categoria {
+  font-size: 1rem;
+}
+.encuentro .tipo {
+  padding: 0 0.55rem;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: var(--fondo);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.encuentro .profesores {
+  grid-column: 1 / -1;
+  font-size: 0.9rem;
+}
+.encuentro .etiqueta {
+  margin-right: 0.45rem;
+  color: var(--azul-500);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.color-1 {
+  --fondo: var(--bloque-1-fondo);
+  --borde: var(--bloque-1-borde);
+}
+.color-2 {
+  --fondo: var(--bloque-2-fondo);
+  --borde: var(--bloque-2-borde);
+}
+.color-3 {
+  --fondo: var(--bloque-3-fondo);
+  --borde: var(--bloque-3-borde);
+}
+.color-4 {
+  --fondo: var(--bloque-4-fondo);
+  --borde: var(--bloque-4-borde);
+}
+.color-5 {
+  --fondo: var(--bloque-5-fondo);
+  --borde: var(--bloque-5-borde);
+}
+.color-6 {
+  --fondo: var(--bloque-6-fondo);
+  --borde: var(--bloque-6-borde);
+}
+.color-7 {
+  --fondo: var(--bloque-7-fondo);
+  --borde: var(--bloque-7-borde);
+}
+.color-8 {
+  --fondo: var(--bloque-8-fondo);
+  --borde: var(--bloque-8-borde);
+}
+@media print {
+  html,
+  html[data-letra] {
+    font-size: 11pt !important;
+  }
+  body > :not(#impresion) {
+    display: none !important;
+  }
+  #impresion {
+    display: block;
+  }
+  #impresion * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+/* Vista previa del PDF dentro de la aplicación */
+#dlg-previa {
+  width: min(60rem, calc(100% - 2rem));
+}
+.previa {
+  max-height: 60vh;
+  overflow: auto;
+  padding: 1rem;
+  background: var(--azul-100);
+}
+.previa .hoja {
+  max-width: 48rem;
+  margin: 0 auto;
+  background: var(--blanco);
+}
+.previa .hoja td {
+  padding: 0 1rem;
+}
+.previa .hoja-titulo {
+  margin: 1rem 0 0.4rem;
+}
+.previa .hoja-pie {
+  height: auto;
+  padding: 0.6rem 0;
 }

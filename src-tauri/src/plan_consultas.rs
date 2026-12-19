@@ -5,7 +5,7 @@ use rusqlite::{params_from_iter, Connection};
 
 use crate::base_datos::en_memoria;
 use crate::carga::crear_datos;
-use crate::{choques, programacion, sugerencia};
+use crate::{choques, ocupados, programacion, sugerencia};
 
 /// Comprobaciones de dependientes antes de eliminar: SQLite las hace solo al borrar
 /// (llave foránea `RESTRICT`), así que aquí van como consultas equivalentes.
@@ -48,6 +48,7 @@ fn las_consultas_de_eventos_no_recorren_tablas() {
         choques::SQL_CHOQUE_CANCHA,
         choques::SQL_CHOQUE_TECNICO,
         programacion::SQL_LISTAR,
+        ocupados::SQL_OCUPADOS,
     ] {
         assert_eq!(recorridos(&conexion, sql), Vec::<String>::new(), "{sql}");
     }

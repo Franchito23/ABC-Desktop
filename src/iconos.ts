@@ -10,6 +10,8 @@ const TRAZOS = {
   si: 'M4 12l5 5L20 6',
   no: 'M6 6l12 12M18 6L6 18',
   pausa: 'M9 5v14M15 5v14',
+  pdf: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',
+  vehiculo: 'M3 13l2-6h14l2 6v5H3zM3 13h18M7 18v2M17 18v2',
   borrar: 'M4 7h16M10 3h4M6 7l1 14h10l1-14M10 11v6M14 11v6',
 };
 

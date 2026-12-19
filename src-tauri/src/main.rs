@@ -1,4 +1,4 @@
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)]
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod base_datos;
@@ -11,6 +11,8 @@ mod choques;
 mod comandos_async;
 mod comandos_programacion;
 mod error;
+mod ocupados;
+mod pdf;
 #[cfg(test)]
 mod plan_consultas;
 mod programacion;
@@ -146,6 +148,7 @@ fn main() -> tauri::Result<()> {
 
     tauri::Builder::default()
         .plugin(registro)
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let base = abrir_base(app);
             if let Err(error) = &base {
@@ -168,7 +171,9 @@ fn main() -> tauri::Result<()> {
             comandos_programacion::programacion_listar,
             comandos_programacion::programacion_guardar,
             comandos_programacion::programacion_eliminar,
-            comandos_programacion::programacion_sugerir
+            comandos_programacion::programacion_sugerir,
+            comandos_programacion::programacion_ocupados,
+            comandos_programacion::pdf_guardar
         ])
         .run(tauri::generate_context!())
 }

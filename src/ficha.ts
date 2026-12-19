@@ -120,7 +120,9 @@ export function mostrarFicha<T extends Registro>(
   if (registro) {
     llenar(formulario, definicion.valores(registro));
   }
-  formulario.querySelectorAll<HTMLSelectElement>('select[data-buscable]').forEach(hacerBuscable);
+  formulario
+    .querySelectorAll<HTMLSelectElement>('select[data-buscable]')
+    .forEach((lista) => hacerBuscable(lista));
   // Cancelar y Eliminar solo tienen sentido al editar.
   formulario.querySelectorAll<HTMLButtonElement>('button[type=button]').forEach((boton) => {
     boton.hidden = !registro;

@@ -44,6 +44,11 @@ export interface DatosEvento {
   tecnicos: number[];
 }
 
+export interface Ocupacion {
+  tecnicoId: number;
+  detalle: string;
+}
+
 export interface Evento extends DatosEvento {
   id: number;
   cancha: string;

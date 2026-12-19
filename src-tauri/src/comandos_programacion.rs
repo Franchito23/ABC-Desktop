@@ -1,6 +1,8 @@
-use tauri::State;
+use tauri::{State, WebviewWindow};
 
 use crate::error::ErrorApp;
+use crate::ocupados::{self, Ocupacion};
+use crate::pdf;
 use crate::programacion::{self, DatosEvento, Evento};
 use crate::{con_base, sugerencia, Base};
 
@@ -46,4 +48,21 @@ pub fn programacion_sugerir(
     con_base(&base, "programacion_sugerir", |conexion| {
         sugerencia::sugerir(conexion, id, categoria_id, &fecha, &hora_inicio, &hora_fin)
     })
+}
+
+#[tauri::command(async)]
+pub fn programacion_ocupados(
+    base: State<'_, Base>,
+    id: Option<i64>,
+    fecha: String,
+) -> Result<Vec<Ocupacion>, ErrorApp> {
+    con_base(&base, "programacion_ocupados", |conexion| {
+        ocupados::ocupados(conexion, id, &fecha)
+    })
+}
+
+/// Guarda como PDF la hoja de impresión que la pantalla acaba de armar.
+#[tauri::command(async)]
+pub fn pdf_guardar(ventana: WebviewWindow, nombre: String) -> Result<bool, ErrorApp> {
+    pdf::guardar(&ventana, &nombre)
 }

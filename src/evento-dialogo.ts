@@ -7,6 +7,7 @@ import { avisar } from './estado';
 import { guardarConAvisos } from './evento-guardar';
 import { faltantes, leerCatalogos, llenarListas } from './evento-opciones';
 import { PLANTILLA_EVENTO } from './evento-plantilla';
+import { leerOcupados, listaDeTecnicos } from './evento-tecnicos';
 import type { DatosEvento, Evento } from './tipos';
 
 interface Formulario {
@@ -128,8 +129,15 @@ export async function abrirEvento(evento: Partial<Evento>, alCambiar: () => void
   formulario.querySelector<HTMLElement>('.peligro')?.toggleAttribute('hidden', !id);
   llenarListas(formulario, catalogos, evento);
   llenarValores(formulario, evento);
-  const equipo = hacerBuscable(equipoLista);
+  const { equipo, mostrarOcupados } = listaDeTecnicos(equipoLista, catalogos.tecnicos);
   const partes: Formulario = { dialogo, formulario, equipo, id, alCambiar };
+  const campoFecha = formulario.querySelector<HTMLInputElement>('#e-fecha');
+  const mostrarOtrosEncuentros = (): void =>
+    void ejecutar(formulario, async () =>
+      mostrarOcupados(await leerOcupados(id, campoFecha?.value ?? '')),
+    );
+  campoFecha?.addEventListener('change', mostrarOtrosEncuentros);
+  mostrarOtrosEncuentros();
   formulario.querySelectorAll<HTMLSelectElement>('#e-categoria, #e-cancha').forEach((lista) => {
     const buscador = hacerBuscable(lista);
     // En un evento nuevo, al elegir la categoría se proponen sus técnicos.

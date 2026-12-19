@@ -84,7 +84,7 @@ fn describir(ocupado: &str, categoria: &str, inicio: String, fin: String) -> Str
 }
 
 /// `15:00` se muestra como `3:00 p. m.`.
-fn hora(texto: &str) -> String {
+pub fn hora(texto: &str) -> String {
     let Some((horas, minutos)) = texto.split_once(':') else {
         return texto.to_string();
     };

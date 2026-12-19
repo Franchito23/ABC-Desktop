@@ -10,7 +10,7 @@ Estado: `[ ]` pendiente · `[x]` hecho. Las herramientas son **propuestas**, se 
 
 - [ ] Funciona 100% offline: ningún CDN ni fuente externa, todo empaquetado.
 - [ ] Instalador único `.exe`/`.msi`; se abre con ícono de escritorio, sin comandos.
-- [ ] Ligera: instalador < ~15 MB y RAM en reposo < ~120 MB.
+- [ ] Ligera: instalador < ~15 MB y RAM en reposo < 120 MB de memoria privada (columna "Memoria" del Administrador de tareas) sumando `abc-desktop.exe` y todos sus `msedgewebview2.exe` (7 procesos). Medido el 19/12/2026 con el release: 88 MB en Inicio y 101 MB con Programación abierta. Margen aceptado: hasta 120 MB. El "conjunto de trabajo" suma 355–393 MB porque cuenta varias veces la memoria compartida; no es la cifra de la meta.
 - [ ] Datos locales en `AppData` (sobreviven a reinstalar/actualizar la app).
 - [ ] Interfaz en español, legible (letra grande, botones claros) para uso sin soporte técnico.
 
@@ -122,6 +122,8 @@ Función: no perder la información si falla el PC.
 - Técnicos: todo obligatorio. Cargo es una lista (Técnico, Auxiliar, Preparador físico, Coordinador). Del vehículo solo se guarda si lo tiene (sí/no): define el horario. Lista con los más nuevos primero.
 - Técnicos: sin botón "Agregar" porque el formulario siempre está visible; al editar aparece "Cancelar", y al guardar el formulario queda en blanco.
 - Kit (`diseno/kit.css`): contadores en tarjetas, lista en tarjeta con iniciales y sellos de estado, y opciones sí/no. El prototipo (`prototipo.js`) no se actualizó.
+- PDF: se genera con `PrintToPdf` de WebView2, sin impresora ni ventana de impresión; vista previa en la app y diálogo de Windows para elegir la carpeta. Excepción a `unsafe` (ESTANDARES §3): solo `src-tauri/src/pdf.rs`, porque esa llamada es COM; el crate pasó de `forbid` a `deny(unsafe_code)`.
+- Dependencias nuevas del PDF: `webview2-com` y `windows` (ya venían dentro de Tauri; se fijan para llamar a WebView2) y `tauri-plugin-dialog` (diálogo «Guardar como»; arrastra `tauri-plugin-fs` y `rfd`, sin permisos en la ventana: solo se usa desde Rust).
 - La web mostraba además ID y fecha de registro; no se guardan ni se muestran.
 - `kit.css` (copia de la app): la fila elegida conserva el contraste al pasar el ratón.
 
@@ -135,6 +137,8 @@ Función: no perder la información si falla el PC.
 - Programación: no se incluyó arrastrar categorías desde una lista lateral, que tenía la web.
 - Listas con búsqueda (Tom Select) donde la lista crece: técnico, categoría, cancha y técnicos del evento. Cargo, estado y tipo siguen como listas normales.
 - FullCalendar y CSP: sus estilos entran en `<style data-fullcalendar>` de `index.html`, que Tauri autoriza; `vite.config.ts` quita su fuente de íconos (no se usa: los botones llevan palabras). Verificar de nuevo al actualizar la librería.
+
+- Rendimiento: sin modo WAL (no dejar archivos `-wal`/`-shm` en disco); las listas muestran máximo 100 filas y avisan el total, sin paginación; todos los comandos de Tauri son `async` para no congelar la ventana. Presupuestos con ~50.000 eventos: pantalla 300 ms, tecla 100 ms, guardar/eliminar 500 ms, abrir 3 s. Los índices son de la migración `006`.
 
 ## Dependencias y permisos (fase 0)
 
