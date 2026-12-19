@@ -9,6 +9,12 @@ export function ahoraLocal(ahora = new Date()): string {
   return new Date(ahora.getTime() - desfase).toISOString();
 }
 
+/** `2026-12-14` → `14/12/2026` */
+export function fechaCorta(fecha: string): string {
+  const [anio, mes, dia] = fecha.split('-');
+  return `${dia}/${mes}/${anio}`;
+}
+
 const UN_DIA_MS = 86_400_000;
 
 /** `2026-12-31` → `2027-01-01`; sirve para pedir un rango cuyo final no se incluye. */

@@ -1,9 +1,11 @@
 import { invoke } from '@tauri-apps/api/core';
+import { mostrarArchivos } from './archivos';
 import { mostrarCanchas } from './canchas';
 import { mostrarCategorias } from './categorias';
 import { mensajeDeError } from './errores';
 import { avisar } from './estado';
 import './estilos/app.css';
+import { mostrarInicio } from './inicio';
 import { icono } from './iconos';
 import { iniciarSelectorLetra } from './letra';
 import { mostrarProgramacion } from './programacion';
@@ -11,6 +13,8 @@ import { esSeccion, SECCIONES, seccionDe, type Seccion } from './secciones';
 import { mostrarTecnicos } from './tecnicos';
 
 const PANTALLAS: Partial<Record<Seccion, (vista: Element) => void>> = {
+  inicio: mostrarInicio,
+  archivos: mostrarArchivos,
   tecnicos: mostrarTecnicos,
   canchas: mostrarCanchas,
   categorias: mostrarCategorias,

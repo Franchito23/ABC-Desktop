@@ -1,5 +1,6 @@
 use tauri::{State, WebviewWindow};
 
+use crate::archivos;
 use crate::error::ErrorApp;
 use crate::ocupados::{self, Ocupacion};
 use crate::pdf;
@@ -61,8 +62,20 @@ pub fn programacion_ocupados(
     })
 }
 
-/// Guarda como PDF la hoja de impresión que la pantalla acaba de armar.
+/// Guarda como PDF la hoja de impresión que la pantalla acaba de armar y lo anota en Archivos.
 #[tauri::command(async)]
-pub fn pdf_guardar(ventana: WebviewWindow, nombre: String) -> Result<bool, ErrorApp> {
-    pdf::guardar(&ventana, &nombre)
+pub fn pdf_guardar(
+    base: State<'_, Base>,
+    ventana: WebviewWindow,
+    nombre: String,
+    desde: String,
+    hasta: String,
+) -> Result<bool, ErrorApp> {
+    let Some(ruta) = pdf::guardar(&ventana, &nombre)? else {
+        return Ok(false);
+    };
+    con_base(&base, "pdf_guardar", |conexion| {
+        archivos::registrar(conexion, &ruta, &desde, &hasta)
+    })?;
+    Ok(true)
 }

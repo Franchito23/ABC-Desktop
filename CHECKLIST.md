@@ -124,6 +124,8 @@ Función: no perder la información si falla el PC.
 - Kit (`diseno/kit.css`): contadores en tarjetas, lista en tarjeta con iniciales y sellos de estado, y opciones sí/no. El prototipo (`prototipo.js`) no se actualizó.
 - PDF: se genera con `PrintToPdf` de WebView2, sin impresora ni ventana de impresión; vista previa en la app y diálogo de Windows para elegir la carpeta. Excepción a `unsafe` (ESTANDARES §3): solo `src-tauri/src/pdf.rs`, porque esa llamada es COM; el crate pasó de `forbid` a `deny(unsafe_code)`.
 - Dependencias nuevas del PDF: `webview2-com` y `windows` (ya venían dentro de Tauri; se fijan para llamar a WebView2) y `tauri-plugin-dialog` (diálogo «Guardar como»; arrastra `tauri-plugin-fs` y `rfd`, sin permisos en la ventana: solo se usa desde Rust).
+- Archivos: lista de los PDF guardados (tabla `archivos`, migración 007) con "Abrir" y "Ver carpeta". Se guarda la ruta porque la persona elige la carpeta; Rust busca la ruta por id y abre con `explorer.exe`, sin permisos de `shell` ni `opener`. Si el archivo ya no está, se marca "No está en su carpeta".
+- Inicio: programaciones de hoy, contadores (técnicos y categorías activas, canchas) y accesos grandes; usa los listados que ya existían, sin comandos nuevos.
 - La web mostraba además ID y fecha de registro; no se guardan ni se muestran.
 - `kit.css` (copia de la app): la fila elegida conserva el contraste al pasar el ratón.
 

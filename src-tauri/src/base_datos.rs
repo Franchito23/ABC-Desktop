@@ -12,6 +12,7 @@ const MIGRACIONES: &[&str] = &[
     include_str!("../migraciones/004_categorias.sql"),
     include_str!("../migraciones/005_programaciones.sql"),
     include_str!("../migraciones/006_indices.sql"),
+    include_str!("../migraciones/007_archivos.sql"),
 ];
 
 pub fn abrir(ruta: &Path) -> Result<Connection, ErrorApp> {
@@ -130,7 +131,7 @@ mod pruebas {
                  INSERT INTO programacion_tecnico VALUES (1, 1);",
             )
             .unwrap();
-        preparar(&mut conexion, MIGRACIONES).unwrap();
+        preparar(&mut conexion, &MIGRACIONES[..6]).unwrap();
         assert_eq!(version(&conexion).unwrap(), 6);
         let filas: String = conexion
             .query_row(

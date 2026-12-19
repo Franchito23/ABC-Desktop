@@ -77,6 +77,8 @@ async function guardarPdf(dias: Dia[], rango: Rango): Promise<boolean> {
   try {
     return await invoke<boolean>('pdf_guardar', {
       nombre: `Cronograma ${rango.desde} a ${rango.hasta}`,
+      desde: rango.desde,
+      hasta: rango.hasta,
     });
   } finally {
     hoja.remove();
@@ -106,7 +108,7 @@ function abrirPrevia(dias: Dia[], rango: Rango): void {
     void ejecutar(formulario, async () => {
       if (await guardarPdf(dias, rango)) {
         dialogo.close();
-        avisar('Se guardó el PDF.');
+        avisar('Se guardó el PDF. Lo encuentra en Archivos.');
       }
     });
   });

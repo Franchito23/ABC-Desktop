@@ -99,11 +99,13 @@ fn escribir(
     }
 }
 
-/// Convierte la hoja que está en la ventana en un PDF. `Ok(false)` si se canceló el diálogo.
-pub fn guardar(ventana: &WebviewWindow, nombre: &str) -> Result<bool, ErrorApp> {
+/// Convierte la hoja que está en la ventana en un PDF y devuelve dónde quedó.
+/// `Ok(None)` si se canceló el diálogo.
+pub fn guardar(ventana: &WebviewWindow, nombre: &str) -> Result<Option<PathBuf>, ErrorApp> {
     let Some(ruta) = elegir_ruta(ventana, nombre) else {
-        return Ok(false);
+        return Ok(None);
     };
+    let destino = ruta.clone();
     let (envia, recibe) = channel();
     let aviso = envia.clone();
     ventana
@@ -114,7 +116,7 @@ pub fn guardar(ventana: &WebviewWindow, nombre: &str) -> Result<bool, ErrorApp> 
         })
         .map_err(|_| NO_SE_GUARDO)?;
     match recibe.recv_timeout(ESPERA_MAXIMA) {
-        Ok(true) => Ok(true),
+        Ok(true) => Ok(Some(destino)),
         _ => Err(NO_SE_GUARDO),
     }
 }

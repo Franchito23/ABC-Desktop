@@ -1,12 +1,14 @@
 #![deny(unsafe_code)]
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod archivos;
 mod base_datos;
 mod canchas;
 #[cfg(test)]
 mod carga;
 mod categorias;
 mod choques;
+mod comandos_archivos;
 #[cfg(test)]
 mod comandos_async;
 mod comandos_programacion;
@@ -173,7 +175,9 @@ fn main() -> tauri::Result<()> {
             comandos_programacion::programacion_eliminar,
             comandos_programacion::programacion_sugerir,
             comandos_programacion::programacion_ocupados,
-            comandos_programacion::pdf_guardar
+            comandos_programacion::pdf_guardar,
+            comandos_archivos::archivos_listar,
+            comandos_archivos::archivos_abrir
         ])
         .run(tauri::generate_context!())
 }

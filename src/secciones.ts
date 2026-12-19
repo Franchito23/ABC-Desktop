@@ -4,6 +4,7 @@ export const SECCIONES = {
   canchas: 'Canchas',
   categorias: 'Categorías',
   programacion: 'Programación',
+  archivos: 'Archivos',
   respaldo: 'Respaldo',
 };
 

@@ -44,6 +44,15 @@ export interface DatosEvento {
   tecnicos: number[];
 }
 
+export interface Archivo {
+  id: number;
+  nombre: string;
+  desde: string;
+  hasta: string;
+  creado: string;
+  existe: boolean;
+}
+
 export interface Ocupacion {
   tecnicoId: number;
   detalle: string;

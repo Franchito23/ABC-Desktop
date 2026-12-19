@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { faltantes } from './evento-opciones';
-import { ahoraLocal, separar, unaHoraDespues } from './fechas';
+import { ahoraLocal, fechaCorta, separar, unaHoraDespues } from './fechas';
 
 describe('fechas', () => {
   it('separa la fecha y la hora que entrega el calendario', () => {
@@ -11,6 +11,10 @@ describe('fechas', () => {
   it('usa el día del equipo aunque en UTC ya sea mañana', () => {
     const noche = new Date(2026, 11, 14, 22, 0);
     expect(ahoraLocal(noche).slice(0, 16)).toBe('2026-12-14T22:00');
+  });
+
+  it('escribe la fecha como día/mes/año', () => {
+    expect(fechaCorta('2026-12-04')).toBe('04/12/2026');
   });
 
   it('propone una hora de duración sin pasar de medianoche', () => {
