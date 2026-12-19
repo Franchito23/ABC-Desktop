@@ -81,3 +81,7 @@ npm run lint && npm run typecheck   # formato y tipos
 ```
 
 Los datos se guardan en `%APPDATA%\com.abc.escritorio`, fuera de la carpeta del programa, así que reinstalar no los borra.
+
+## Licencia
+
+[MIT](LICENSE): puedes usar y adaptar el código, conservando el aviso de autoría.
