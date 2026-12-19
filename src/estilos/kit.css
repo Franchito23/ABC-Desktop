@@ -470,6 +470,14 @@ td:hover > .libre,
 .lista tbody tr:last-child td {
   border-bottom: 0;
 }
+.aviso-tope {
+  margin: 0 1rem 1rem;
+  font-size: 0.9rem;
+  color: var(--azul-900);
+}
+.aviso-tope:empty {
+  display: none;
+}
 .lista tbody tr:hover {
   background: var(--azul-100);
 }

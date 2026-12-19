@@ -2,6 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { mensajeDeError } from './errores';
 import { avisar } from './estado';
 import { mostrarFicha, type DefinicionFicha } from './ficha';
+import { limitarFilas } from './limite-lista';
 import type { Registro } from './tipos';
 
 /** Pantalla común: contadores, lista con búsqueda y formulario siempre visible. */
@@ -21,6 +22,7 @@ interface Partes {
   filas: HTMLTableSectionElement;
   ficha: HTMLElement;
   buscar: HTMLInputElement;
+  aviso: HTMLElement;
 }
 
 function plantilla<T extends Registro>(definicion: DefinicionModulo<T>): string {
@@ -36,7 +38,8 @@ function plantilla<T extends Registro>(definicion: DefinicionModulo<T>): string 
       <div><div class="tarjeta"><table class="lista">
         <thead><tr>${definicion.columnas.map((c) => `<th>${c}</th>`).join('')}</tr></thead>
         <tbody></tbody>
-      </table></div></div>
+      </table></div>
+      <p class="aviso-tope" role="status"></p></div>
       <div class="ficha"></div>
     </div>`;
 }
@@ -46,7 +49,8 @@ function montar(vista: Element, html: string): Partes | null {
   const filas = vista.querySelector('tbody');
   const ficha = vista.querySelector<HTMLElement>('.ficha');
   const buscar = vista.querySelector<HTMLInputElement>('#buscar');
-  return filas && ficha && buscar ? { filas, ficha, buscar } : null;
+  const aviso = vista.querySelector<HTMLElement>('.aviso-tope');
+  return filas && ficha && buscar && aviso ? { filas, ficha, buscar, aviso } : null;
 }
 
 function filaDeMensaje(mensaje: string, columnas: number): HTMLTableRowElement {
@@ -66,10 +70,13 @@ function marcarFila(filas: HTMLTableSectionElement, id: number | null): void {
 
 function pintarFilas<T extends Registro>(
   definicion: DefinicionModulo<T>,
-  { filas, buscar }: Partes,
+  { filas, buscar, aviso }: Partes,
   registros: T[],
 ): void {
-  const visibles = definicion.filtrar(registros, buscar.value);
+  const { filas: visibles, aviso: textoAviso } = limitarFilas(
+    definicion.filtrar(registros, buscar.value),
+  );
+  aviso.textContent = textoAviso;
   const mensaje = registros.length
     ? 'No hay resultados. Borre la búsqueda para ver todo.'
     : definicion.vacio;
