@@ -3,6 +3,8 @@
 
 mod base_datos;
 mod canchas;
+#[cfg(test)]
+mod carga;
 mod categorias;
 mod choques;
 mod comandos_programacion;

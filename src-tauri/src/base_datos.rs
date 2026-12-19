@@ -19,6 +19,17 @@ pub fn abrir(ruta: &Path) -> Result<Connection, ErrorApp> {
     Ok(conexion)
 }
 
+/// Deja la base en una versión anterior para probar lo que hace una migración al aplicarse.
+#[cfg(test)]
+pub fn abrir_hasta(ruta: &Path, migraciones: usize) -> Result<Connection, ErrorApp> {
+    let mut conexion = Connection::open(ruta)?;
+    preparar(
+        &mut conexion,
+        MIGRACIONES.get(..migraciones).unwrap_or(MIGRACIONES),
+    )?;
+    Ok(conexion)
+}
+
 #[cfg(test)]
 pub fn en_memoria() -> Connection {
     let mut conexion = Connection::open_in_memory().unwrap();
