@@ -34,19 +34,19 @@ pub struct DatosEvento {
     pub tecnicos: Vec<i64>,
 }
 
-/// Eventos con fecha en `[desde, hasta)`, como los pide el calendario.
-pub fn listar(conexion: &Connection, desde: &str, hasta: &str) -> Result<Vec<Evento>, ErrorApp> {
-    let mut consulta = conexion.prepare(
-        "SELECT p.id, p.cancha_id, p.categoria_id, ca.nombre, c.nombre, p.tipo_encuentro,
-                p.fecha, p.hora_inicio, p.hora_fin,
+pub const SQL_LISTAR: &str = "SELECT p.id, p.cancha_id, p.categoria_id, ca.nombre, c.nombre,
+                p.tipo_encuentro, p.fecha, p.hora_inicio, p.hora_fin,
                 (SELECT group_concat(tecnico_id) FROM programacion_tecnico
                  WHERE programacion_id = p.id)
          FROM programaciones p
          JOIN canchas ca ON ca.id = p.cancha_id
          JOIN categorias c ON c.id = p.categoria_id
          WHERE p.fecha >= ?1 AND p.fecha < ?2
-         ORDER BY p.fecha, p.hora_inicio",
-    )?;
+         ORDER BY p.fecha, p.hora_inicio";
+
+/// Eventos con fecha en `[desde, hasta)`, como los pide el calendario.
+pub fn listar(conexion: &Connection, desde: &str, hasta: &str) -> Result<Vec<Evento>, ErrorApp> {
+    let mut consulta = conexion.prepare(SQL_LISTAR)?;
     let filas = consulta.query_map([desde, hasta], |fila| {
         let tecnicos: Option<String> = fila.get(9)?;
         Ok(Evento {

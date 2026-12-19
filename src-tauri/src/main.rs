@@ -9,6 +9,8 @@ mod categorias;
 mod choques;
 mod comandos_programacion;
 mod error;
+#[cfg(test)]
+mod plan_consultas;
 mod programacion;
 #[cfg(test)]
 mod programacion_pruebas;

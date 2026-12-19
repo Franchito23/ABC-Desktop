@@ -6,6 +6,16 @@ use crate::error::ErrorApp;
 const MARGEN_TECNICO_SEGUNDOS: i64 = 180 * 60;
 const MAXIMO_AUXILIARES: i64 = 3;
 
+pub const SQL_SUGERIR: &str = "SELECT t.id FROM tecnicos t
+         WHERE t.estado = 1 AND t.id IS NOT ?1 AND NOT EXISTS (
+           SELECT 1 FROM programacion_tecnico pt
+           JOIN programaciones p ON p.id = pt.programacion_id
+           WHERE pt.tecnico_id = t.id AND p.fecha = ?2 AND p.id IS NOT ?3
+             AND unixepoch(?4) <= unixepoch(p.hora_fin) + ?6
+             AND unixepoch(?5) >= unixepoch(p.hora_inicio) - ?6)
+         ORDER BY t.tiene_vehiculo DESC, t.nombre
+         LIMIT ?7";
+
 /// Primero el técnico principal de la categoría; luego hasta 3 auxiliares libres,
 /// con preferencia por quienes tienen vehículo.
 pub fn sugerir(
@@ -17,17 +27,7 @@ pub fn sugerir(
     hora_fin: &str,
 ) -> Result<Vec<i64>, ErrorApp> {
     let principal = principal_activo(conexion, categoria)?;
-    let mut consulta = conexion.prepare(
-        "SELECT t.id FROM tecnicos t
-         WHERE t.estado = 1 AND t.id IS NOT ?1 AND NOT EXISTS (
-           SELECT 1 FROM programacion_tecnico pt
-           JOIN programaciones p ON p.id = pt.programacion_id
-           WHERE pt.tecnico_id = t.id AND p.fecha = ?2 AND p.id IS NOT ?3
-             AND unixepoch(?4) <= unixepoch(p.hora_fin) + ?6
-             AND unixepoch(?5) >= unixepoch(p.hora_inicio) - ?6)
-         ORDER BY t.tiene_vehiculo DESC, t.nombre
-         LIMIT ?7",
-    )?;
+    let mut consulta = conexion.prepare(SQL_SUGERIR)?;
     let valores = params![
         principal,
         fecha,

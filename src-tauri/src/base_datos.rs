@@ -11,6 +11,7 @@ const MIGRACIONES: &[&str] = &[
     include_str!("../migraciones/003_canchas.sql"),
     include_str!("../migraciones/004_categorias.sql"),
     include_str!("../migraciones/005_programaciones.sql"),
+    include_str!("../migraciones/006_indices.sql"),
 ];
 
 pub fn abrir(ruta: &Path) -> Result<Connection, ErrorApp> {
@@ -112,6 +113,45 @@ mod pruebas {
             )
             .unwrap();
         assert_eq!(con_vehiculo, "1,0");
+    }
+
+    #[test]
+    fn la_migracion_006_conserva_los_datos_y_crea_los_indices() {
+        let mut conexion = Connection::open_in_memory().unwrap();
+        preparar(&mut conexion, &MIGRACIONES[..5]).unwrap();
+        conexion
+            .execute_batch(
+                "INSERT INTO tecnicos (nombre, cargo, tiene_vehiculo) VALUES ('Ana', 'Auxiliar', 1);
+                 INSERT INTO canchas (nombre, direccion) VALUES ('Norte', 'a');
+                 INSERT INTO categorias (nombre, prefijo, tecnico_id) VALUES ('Sub 10', 'S10', 1);
+                 INSERT INTO programaciones
+                   (cancha_id, categoria_id, tipo_encuentro, fecha, hora_inicio, hora_fin)
+                   VALUES (1, 1, 'entreno', '2026-12-14', '15:00', '16:00');
+                 INSERT INTO programacion_tecnico VALUES (1, 1);",
+            )
+            .unwrap();
+        preparar(&mut conexion, MIGRACIONES).unwrap();
+        assert_eq!(version(&conexion).unwrap(), 6);
+        let filas: String = conexion
+            .query_row(
+                "SELECT (SELECT count(*) FROM tecnicos) || (SELECT count(*) FROM canchas)
+                 || (SELECT count(*) FROM categorias) || (SELECT count(*) FROM programaciones)
+                 || (SELECT count(*) FROM programacion_tecnico)",
+                [],
+                |f| f.get(0),
+            )
+            .unwrap();
+        assert_eq!(filas, "11111");
+        let indices: u32 = conexion
+            .query_row(
+                "SELECT count(*) FROM sqlite_master WHERE type = 'index'
+                 AND name IN ('programaciones_cancha_fecha', 'programaciones_categoria',
+                              'programacion_tecnico_tecnico', 'categorias_tecnico')",
+                [],
+                |f| f.get(0),
+            )
+            .unwrap();
+        assert_eq!(indices, 4);
     }
 
     #[test]

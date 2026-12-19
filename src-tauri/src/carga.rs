@@ -35,7 +35,7 @@ impl Drop for ArchivoTemporal {
     }
 }
 
-fn crear_datos(conexion: &Connection) {
+pub fn crear_datos(conexion: &Connection) {
     let sql = format!(
         "BEGIN;
          WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < {TECNICOS})
