@@ -3,18 +3,20 @@ import { mostrarArchivos } from './archivos';
 import { mostrarCanchas } from './canchas';
 import { mostrarCategorias } from './categorias';
 import { mensajeDeError } from './errores';
-import { avisar } from './estado';
+import { avisar, AVISO_PENDIENTE } from './estado';
 import './estilos/app.css';
 import { mostrarInicio } from './inicio';
 import { icono } from './iconos';
 import { iniciarSelectorLetra } from './letra';
 import { mostrarProgramacion } from './programacion';
+import { mostrarRespaldo } from './respaldo';
 import { esSeccion, SECCIONES, seccionDe, type Seccion } from './secciones';
 import { mostrarTecnicos } from './tecnicos';
 
 const PANTALLAS: Partial<Record<Seccion, (vista: Element) => void>> = {
   inicio: mostrarInicio,
   archivos: mostrarArchivos,
+  respaldo: mostrarRespaldo,
   tecnicos: mostrarTecnicos,
   canchas: mostrarCanchas,
   categorias: mostrarCategorias,
@@ -55,7 +57,8 @@ function mostrarSeccion(): void {
 async function comprobarBase(): Promise<void> {
   try {
     await invoke('comprobar_base');
-    avisar('Listo.');
+    avisar(sessionStorage.getItem(AVISO_PENDIENTE) ?? 'Listo.');
+    sessionStorage.removeItem(AVISO_PENDIENTE);
   } catch (error) {
     avisar(mensajeDeError(error), true);
   }

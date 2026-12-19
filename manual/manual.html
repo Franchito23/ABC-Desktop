@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Manual de ABC</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 1.3cm 1.6cm;
+      }
+      :root {
+        --azul: #14233c;
+        --azul-claro: #e6edfc;
+        --naranja: #fb8b3c;
+        --naranja-claro: #fff3e9;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          10.5pt/1.4 'Segoe UI',
+          system-ui,
+          sans-serif;
+        color: var(--azul);
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        padding: 0.6rem 1rem;
+        border-radius: 8px;
+        background: var(--azul);
+        color: #fff;
+      }
+      header b {
+        padding: 0 0.6rem;
+        border-radius: 6px;
+        background: var(--naranja);
+        color: var(--azul);
+        font-size: 20pt;
+        letter-spacing: 0.06em;
+      }
+      header span {
+        font-size: 13pt;
+        font-weight: 600;
+      }
+      h2 {
+        margin: 0.8rem 0 0.25rem;
+        font-size: 11.5pt;
+        border-bottom: 2px solid var(--naranja);
+      }
+      p,
+      ul,
+      ol {
+        margin: 0.2rem 0;
+      }
+      ul,
+      ol {
+        padding-left: 1.3rem;
+      }
+      .pasos {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.5rem;
+        margin: 0.4rem 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: paso;
+      }
+      .pasos li {
+        counter-increment: paso;
+        padding: 0.4rem 0.6rem;
+        border-radius: 8px;
+        background: var(--azul-claro);
+      }
+      .pasos li::before {
+        content: counter(paso);
+        display: inline-grid;
+        place-items: center;
+        width: 1.4rem;
+        height: 1.4rem;
+        margin-right: 0.35rem;
+        border-radius: 50%;
+        background: var(--azul);
+        color: #fff;
+        font-weight: 700;
+      }
+      .aviso {
+        margin-top: 0.6rem;
+        padding: 0.4rem 0.7rem;
+        border-left: 5px solid var(--naranja);
+        background: var(--naranja-claro);
+      }
+      footer {
+        margin-top: 0.6rem;
+        font-size: 9pt;
+        color: #4a5a78;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b>ABC</b><span>Manual rápido · programación de entrenamientos y partidos</span>
+    </header>
+
+    <h2>1. Antes de empezar, en este orden</h2>
+    <ol class="pasos">
+      <li><strong>Técnicos</strong><br />Escriba los profesores y si tienen vehículo.</li>
+      <li><strong>Canchas</strong><br />Nombre y dirección de cada una.</li>
+      <li><strong>Categorías</strong><br />Cada una con su técnico principal.</li>
+      <li><strong>Programación</strong><br />Cree los eventos en el calendario.</li>
+    </ol>
+    <p>
+      Esto se hace una sola vez; después solo se agregan los cambios. ABC funciona sin internet.
+    </p>
+
+    <h2>2. Programar un evento</h2>
+    <ul>
+      <li>
+        En <b>Programación</b> pulse <b>Nuevo evento</b> o haga clic en un hueco del calendario.
+      </li>
+      <li>
+        Elija categoría, cancha, fecha y horas. Al elegir la categoría, ABC
+        <b>propone los técnicos</b>: el principal y hasta tres auxiliares libres.
+      </li>
+      <li>
+        En la lista de técnicos verá su cargo, si tiene vehículo y si
+        <b>ya está programado ese día</b>, con el encuentro.
+      </li>
+      <li>
+        Para cambiar la hora o el día, arrastre el evento. Si hay un cruce de horario, ABC avisa y
+        usted decide si guarda.
+      </li>
+    </ul>
+
+    <h2>3. Enviar el cronograma a los profesores</h2>
+    <ul>
+      <li>
+        En <b>Programación</b> pulse <b>Exportar PDF</b>, elija desde y hasta qué fecha y pulse
+        <b>Ver vista previa</b>.
+      </li>
+      <li>Si se ve bien, pulse <b>Guardar PDF</b> y elija la carpeta. No necesita impresora.</li>
+      <li>
+        El PDF agrupa por día, cancha y horario. La dirección es un enlace que abre
+        <b>Google Maps</b> (con internet, en el celular de quien lo reciba).
+      </li>
+      <li>
+        En <b>Archivos</b> están todos los PDF guardados: <b>Abrir</b> o <b>Ver carpeta</b> para
+        enviarlos por WhatsApp o correo.
+      </li>
+    </ul>
+
+    <h2>4. Copias de seguridad</h2>
+    <ul>
+      <li>Cada vez que cierra ABC se guarda una copia sola (las últimas 10).</li>
+      <li>
+        <b>Una vez por semana</b>: en <b>Respaldo</b> pulse <b>Guardar una copia</b> y guárdela en
+        una <b>memoria USB</b>. Si el computador falla, no pierde nada.
+      </li>
+      <li>
+        Para recuperar: <b>Respaldo → Restaurar una copia</b> y elija el archivo, o
+        <b>Restaurar</b> en una copia automática. Reemplaza lo que hay ahora, pero antes ABC guarda
+        una copia de lo actual.
+      </li>
+    </ul>
+
+    <div class="aviso">
+      <b>Actualizar ABC:</b> instale la versión nueva encima de la anterior. Sus datos se conservan.
+      <b>Si algo no se ve bien:</b> cierre ABC y ábralo de nuevo; si sigue igual, restaure la última
+      copia. El botón <b>A</b> del menú cambia el tamaño de la letra.
+    </div>
+    <footer>ABC 1.0 · Windows 11 · Atajo: Ctrl+N agrega un registro en la sección abierta.</footer>
+  </body>
+</html>

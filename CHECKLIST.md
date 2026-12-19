@@ -77,35 +77,35 @@ Función: agendar eventos en un calendario.
 
 ### 5. Exportar PDF
 Función: imprimir/guardar la programación de un rango de fechas, agrupada por día.
-- [ ] Selector de rango de fechas (fin ≥ inicio)
-- [ ] Contenido: hora, cancha, categoría, tipo, técnico principal, auxiliares
-- [ ] Guardar el PDF en una carpeta elegida por el usuario
-- Decidido: se imprime desde la ventana (HTML con `@media print`), sin `genpdf`.
+- [x] Selector de rango de fechas (fin ≥ inicio)
+- [x] Contenido: hora, cancha, categoría, tipo, técnico principal, auxiliares
+- [x] Guardar el PDF en una carpeta elegida por el usuario
+- Decidido: la hoja es HTML con `@media print` y WebView2 la guarda como PDF sin impresora, sin `genpdf` (ver Decisiones tomadas).
 
 ### 6. Inicio (dashboard)
 Función: resumen rápido al abrir la app.
-- [ ] Programaciones de hoy (hora, cancha, categoría)
-- [ ] Contadores: técnicos activos, canchas, categorías
-- [ ] Accesos directos grandes a cada módulo
+- [x] Programaciones de hoy (hora, cancha, categoría)
+- [x] Contadores: técnicos activos, canchas, categorías
+- [x] Accesos directos grandes a cada módulo
 
 ### 7. Respaldo y datos
 Función: no perder la información si falla el PC.
-- [ ] Botón "Exportar respaldo" (copia del `.sqlite` a USB/carpeta)
-- [ ] Botón "Restaurar respaldo" con confirmación
-- [ ] Respaldo automático al cerrar la app (últimos 10, en `AppData`)
+- [x] Botón "Exportar respaldo" (copia del `.sqlite` a USB/carpeta)
+- [x] Botón "Restaurar respaldo" con confirmación
+- [x] Respaldo automático al cerrar la app (últimos 10, en `AppData`)
 
 ### 8. Instalación y entrega
-- [ ] Ícono y nombre de la app
-- [ ] Instalador NSIS con acceso directo en escritorio
+- [x] Ícono y nombre de la app
+- [x] Instalador NSIS con acceso directo en escritorio (casilla en la última página, marcada por defecto)
 - [ ] Prueba en un Windows 11 Home limpio / equipo de bajo recurso
-- [ ] Manual de una página para el usuario final
-- [ ] Procedimiento de actualización (reinstalar encima conserva los datos)
+- [x] Manual de una página para el usuario final (`manual/Manual ABC.pdf`)
+- [x] Procedimiento de actualización (reinstalar encima conserva los datos; en el manual; falta probarlo)
 - Nota: sin firma digital Windows mostrará aviso SmartScreen la primera vez.
 
 ## Decisiones tomadas
 
 - Nombre: **ABC**; ícono simple con las letras ABC.
-- PDF por impresión desde la ventana; diálogos con `<dialog>` nativo.
+- PDF: hoja HTML convertida con WebView2 (sin impresora); diálogos con `<dialog>` nativo.
 - Inicio: programaciones de hoy + contadores + accesos directos.
 - Choques de cancha y de técnico: advertir y permitir.
 - Eliminar con programaciones asociadas: impedir y sugerir inactivar.
@@ -124,6 +124,8 @@ Función: no perder la información si falla el PC.
 - Kit (`diseno/kit.css`): contadores en tarjetas, lista en tarjeta con iniciales y sellos de estado, y opciones sí/no. El prototipo (`prototipo.js`) no se actualizó.
 - PDF: se genera con `PrintToPdf` de WebView2, sin impresora ni ventana de impresión; vista previa en la app y diálogo de Windows para elegir la carpeta. Excepción a `unsafe` (ESTANDARES §3): solo `src-tauri/src/pdf.rs`, porque esa llamada es COM; el crate pasó de `forbid` a `deny(unsafe_code)`.
 - Dependencias nuevas del PDF: `webview2-com` y `windows` (ya venían dentro de Tauri; se fijan para llamar a WebView2) y `tauri-plugin-dialog` (diálogo «Guardar como»; arrastra `tauri-plugin-fs` y `rfd`, sin permisos en la ventana: solo se usa desde Rust).
+- Respaldo: la copia es `VACUUM INTO` (consistente con la base abierta); restaurar valida extensión, cabecera SQLite, `integrity_check`, que tenga las tablas de ABC y que no sea de una versión más nueva, guarda antes `antes-de-restaurar-*.sqlite` y usa la API de respaldo de SQLite (si falla no cambia nada). Nunca se escribe ni se restaura sobre la base en uso. Copias automáticas en `AppData\respaldos`, últimas 10 de cada tipo. Dependencia: la función `backup` de `rusqlite` (ya compilado).
+- Entrega: versión 1.0.0, instalación por usuario (sin administrador), idioma español, sin WebView2 incluido (Windows 11 lo trae). Una sola ventana con `tauri-plugin-single-instance` (dependencia nueva; la segunda ejecución trae al frente la primera).
 - Archivos: lista de los PDF guardados (tabla `archivos`, migración 007) con "Abrir" y "Ver carpeta". Se guarda la ruta porque la persona elige la carpeta; Rust busca la ruta por id y abre con `explorer.exe`, sin permisos de `shell` ni `opener`. Si el archivo ya no está, se marca "No está en su carpeta".
 - Inicio: programaciones de hoy, contadores (técnicos y categorías activas, canchas) y accesos grandes; usa los listados que ya existían, sin comandos nuevos.
 - La web mostraba además ID y fecha de registro; no se guardan ni se muestran.

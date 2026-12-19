@@ -53,6 +53,13 @@ export interface Archivo {
   existe: boolean;
 }
 
+export interface Copia {
+  nombre: string;
+  fecha: string;
+  bytes: number;
+  previa: boolean;
+}
+
 export interface Ocupacion {
   tecnicoId: number;
   detalle: string;

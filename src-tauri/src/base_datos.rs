@@ -15,6 +15,16 @@ const MIGRACIONES: &[&str] = &[
     include_str!("../migraciones/007_archivos.sql"),
 ];
 
+/// Versión de la base que esta aplicación entiende: una copia más nueva no se puede restaurar.
+pub fn version_actual() -> u32 {
+    u32::try_from(MIGRACIONES.len()).unwrap_or(u32::MAX)
+}
+
+/// Pone al día una base restaurada desde una copia de una versión anterior.
+pub fn actualizar(conexion: &mut Connection) -> Result<(), ErrorApp> {
+    preparar(conexion, MIGRACIONES)
+}
+
 pub fn abrir(ruta: &Path) -> Result<Connection, ErrorApp> {
     let mut conexion = Connection::open(ruta)?;
     preparar(&mut conexion, MIGRACIONES)?;

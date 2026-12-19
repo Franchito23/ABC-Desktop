@@ -12,6 +12,7 @@ mod comandos_archivos;
 #[cfg(test)]
 mod comandos_async;
 mod comandos_programacion;
+mod comandos_respaldo;
 mod error;
 mod ocupados;
 mod pdf;
@@ -20,6 +21,7 @@ mod plan_consultas;
 mod programacion;
 #[cfg(test)]
 mod programacion_pruebas;
+mod respaldo;
 mod sugerencia;
 mod tecnicos;
 mod validacion;
@@ -27,7 +29,7 @@ mod validacion;
 use std::sync::Mutex;
 
 use rusqlite::Connection;
-use tauri::{App, Manager, State};
+use tauri::{App, AppHandle, Manager, RunEvent, State};
 use tauri_plugin_log::{RotationStrategy, Target, TargetKind};
 
 use crate::canchas::{Cancha, DatosCancha};
@@ -46,13 +48,33 @@ fn con_base<T>(
     operacion: &str,
     accion: impl FnOnce(&Connection) -> Result<T, ErrorApp>,
 ) -> Result<T, ErrorApp> {
+    con_base_mut(base, operacion, |conexion| accion(conexion))
+}
+
+/// Igual que `con_base`, para lo que necesita cambiar la conexión (restaurar una copia).
+fn con_base_mut<T>(
+    base: &Base,
+    operacion: &str,
+    accion: impl FnOnce(&mut Connection) -> Result<T, ErrorApp>,
+) -> Result<T, ErrorApp> {
     let conexion = base.0.as_ref().map_err(|error| *error)?;
-    let conexion = conexion.lock().map_err(|_| ErrorApp::BaseDatos(None))?;
-    accion(&conexion).inspect_err(|error| {
+    let mut conexion = conexion.lock().map_err(|_| ErrorApp::BaseDatos(None))?;
+    accion(&mut conexion).inspect_err(|error| {
         if !matches!(error, ErrorApp::Aviso(_)) {
             log::error!("{operacion}: {error:?}");
         }
     })
+}
+
+/// Al cerrar se guarda una copia automática; si falla, solo queda en el registro.
+fn copia_al_cerrar(app: &AppHandle) {
+    let Ok(datos) = app.path().app_data_dir() else {
+        return;
+    };
+    let base = app.state::<Base>();
+    let _ = con_base(&base, "copia_al_cerrar", |conexion| {
+        respaldo::copia_automatica(conexion, &datos)
+    });
 }
 
 #[tauri::command(async)]
@@ -148,7 +170,14 @@ fn main() -> tauri::Result<()> {
         .rotation_strategy(RotationStrategy::KeepOne)
         .build();
 
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
+        // Debe ir primero: si ya hay una ventana abierta, solo se trae al frente.
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            if let Some(ventana) = app.get_webview_window("principal") {
+                let _ = ventana.unminimize();
+                let _ = ventana.set_focus();
+            }
+        }))
         .plugin(registro)
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
@@ -177,7 +206,16 @@ fn main() -> tauri::Result<()> {
             comandos_programacion::programacion_ocupados,
             comandos_programacion::pdf_guardar,
             comandos_archivos::archivos_listar,
-            comandos_archivos::archivos_abrir
+            comandos_archivos::archivos_abrir,
+            comandos_respaldo::respaldo_listar,
+            comandos_respaldo::respaldo_guardar,
+            comandos_respaldo::respaldo_restaurar
         ])
-        .run(tauri::generate_context!())
+        .build(tauri::generate_context!())?;
+    app.run(|app, evento| {
+        if let RunEvent::Exit = evento {
+            copia_al_cerrar(app);
+        }
+    });
+    Ok(())
 }
