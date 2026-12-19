@@ -7,6 +7,8 @@ mod canchas;
 mod carga;
 mod categorias;
 mod choques;
+#[cfg(test)]
+mod comandos_async;
 mod comandos_programacion;
 mod error;
 #[cfg(test)]
@@ -49,19 +51,19 @@ fn con_base<T>(
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn comprobar_base(base: State<'_, Base>) -> Result<(), ErrorApp> {
     con_base(&base, "comprobar_base", |conexion| {
         base_datos::version(conexion).map(|_| ())
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn tecnicos_listar(base: State<'_, Base>) -> Result<Vec<Tecnico>, ErrorApp> {
     con_base(&base, "tecnicos_listar", tecnicos::listar)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn tecnicos_guardar(
     base: State<'_, Base>,
     id: Option<i64>,
@@ -72,19 +74,19 @@ fn tecnicos_guardar(
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn tecnicos_eliminar(base: State<'_, Base>, id: i64) -> Result<(), ErrorApp> {
     con_base(&base, "tecnicos_eliminar", |conexion| {
         tecnicos::eliminar(conexion, id)
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn canchas_listar(base: State<'_, Base>) -> Result<Vec<Cancha>, ErrorApp> {
     con_base(&base, "canchas_listar", canchas::listar)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn canchas_guardar(
     base: State<'_, Base>,
     id: Option<i64>,
@@ -95,19 +97,19 @@ fn canchas_guardar(
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn canchas_eliminar(base: State<'_, Base>, id: i64) -> Result<(), ErrorApp> {
     con_base(&base, "canchas_eliminar", |conexion| {
         canchas::eliminar(conexion, id)
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn categorias_listar(base: State<'_, Base>) -> Result<Vec<Categoria>, ErrorApp> {
     con_base(&base, "categorias_listar", categorias::listar)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn categorias_guardar(
     base: State<'_, Base>,
     id: Option<i64>,
@@ -118,7 +120,7 @@ fn categorias_guardar(
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn categorias_eliminar(base: State<'_, Base>, id: i64) -> Result<(), ErrorApp> {
     con_base(&base, "categorias_eliminar", |conexion| {
         categorias::eliminar(conexion, id)
