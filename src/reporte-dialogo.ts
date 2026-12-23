@@ -4,7 +4,7 @@ import { avisar } from './estado';
 import { leerCatalogos } from './evento-opciones';
 import { diaSiguiente } from './fechas';
 import { icono } from './iconos';
-import { armarReporte, type Dia } from './reporte';
+import { armarReporte, type GrupoCancha } from './reporte';
 import { dibujarReporte } from './reporte-vista';
 import type { Evento } from './tipos';
 
@@ -60,7 +60,7 @@ async function ejecutar(formulario: HTMLFormElement, accion: () => Promise<void>
   }
 }
 
-async function leerDias({ desde, hasta }: Rango): Promise<Dia[]> {
+async function leerGrupos({ desde, hasta }: Rango): Promise<GrupoCancha[]> {
   const [eventos, catalogos] = await Promise.all([
     invoke<Evento[]>('programacion_listar', { desde, hasta: diaSiguiente(hasta) }),
     leerCatalogos(),
@@ -69,9 +69,9 @@ async function leerDias({ desde, hasta }: Rango): Promise<Dia[]> {
 }
 
 /** La hoja se pone en la ventana solo mientras WebView2 la convierte: al imprimir es lo único visible. */
-async function guardarPdf(dias: Dia[], rango: Rango): Promise<boolean> {
+async function guardarPdf(grupos: GrupoCancha[], rango: Rango): Promise<boolean> {
   document.querySelector('#impresion')?.remove();
-  const hoja = dibujarReporte(dias, rango.desde, rango.hasta);
+  const hoja = dibujarReporte(grupos, rango.desde, rango.hasta);
   hoja.id = 'impresion';
   document.body.append(hoja);
   try {
@@ -85,7 +85,7 @@ async function guardarPdf(dias: Dia[], rango: Rango): Promise<boolean> {
   }
 }
 
-function abrirPrevia(dias: Dia[], rango: Rango): void {
+function abrirPrevia(grupos: GrupoCancha[], rango: Rango): void {
   const dialogo = document.querySelector<HTMLDialogElement>('#dlg-previa');
   if (!dialogo) {
     return;
@@ -96,7 +96,7 @@ function abrirPrevia(dias: Dia[], rango: Rango): void {
   if (!formulario || !previa) {
     return;
   }
-  previa.append(dibujarReporte(dias, rango.desde, rango.hasta));
+  previa.append(dibujarReporte(grupos, rango.desde, rango.hasta));
   // Los enlaces solo deben abrirse desde el PDF; aquí sacarían a la persona de la aplicación.
   previa.addEventListener('click', (evento) => {
     if (evento.target instanceof Element && evento.target.closest('a')) {
@@ -106,7 +106,7 @@ function abrirPrevia(dias: Dia[], rango: Rango): void {
   formulario.querySelector('[data-cerrar]')?.addEventListener('click', () => dialogo.close());
   formulario.querySelector('[data-guardar]')?.addEventListener('click', () => {
     void ejecutar(formulario, async () => {
-      if (await guardarPdf(dias, rango)) {
+      if (await guardarPdf(grupos, rango)) {
         dialogo.close();
         avisar('Se guardó el PDF. Lo encuentra en Archivos.');
       }
@@ -123,13 +123,13 @@ async function alEnviar(dialogo: HTMLDialogElement, formulario: HTMLFormElement)
     return;
   }
   await ejecutar(formulario, async () => {
-    const dias = await leerDias(rango);
-    if (!dias.length) {
+    const grupos = await leerGrupos(rango);
+    if (!grupos.length) {
       mostrarError(formulario, 'No hay eventos entre esas fechas.');
       return;
     }
     dialogo.close();
-    abrirPrevia(dias, rango);
+    abrirPrevia(grupos, rango);
   });
 }
 

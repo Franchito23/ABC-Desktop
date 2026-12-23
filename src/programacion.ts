@@ -1,198 +1,218 @@
-import {
-  Calendar,
-  type CalendarOptions,
-  type EventInput,
-  type EventSourceFunc,
-} from '@fullcalendar/core';
-import esLocale from '@fullcalendar/core/locales/es';
-import dayGridPlugin from '@fullcalendar/daygrid';
-import interactionPlugin from '@fullcalendar/interaction';
-import timeGridPlugin from '@fullcalendar/timegrid';
 import { invoke } from '@tauri-apps/api/core';
 import { crear } from './celdas';
 import { mensajeDeError } from './errores';
 import { avisar } from './estado';
 import { abrirEvento } from './evento-dialogo';
-import { guardarConAvisos } from './evento-guardar';
-import { TIPOS } from './evento-plantilla';
-import { ahoraLocal, separar, unaHoraDespues } from './fechas';
+import { leerCatalogos, type Catalogos } from './evento-opciones';
+import {
+  ahoraLocal,
+  diaSiguiente,
+  fechaSinAnio,
+  hora12,
+  lunesDe,
+  partesFecha,
+  sumarDias,
+} from './fechas';
 import { icono } from './iconos';
-import { abrirExportar, type Rango } from './reporte-dialogo';
+import { LIMITE_FILAS_LISTA } from './limite-lista';
+import {
+  armarReporte,
+  filtrarGrupos,
+  limitarEventos,
+  type Fila,
+  type GrupoCancha,
+} from './reporte';
+import { abrirExportar } from './reporte-dialogo';
 import type { Evento } from './tipos';
+
+const COLORES = 8;
 
 const PLANTILLA = `<div class="barra"><h1>Programación</h1>
     <button type="button" class="b" id="pdf">${icono('pdf')}Exportar PDF</button>
     <button type="button" class="b principal" id="nuevo">${icono('mas')}Nuevo evento</button>
   </div>
-  <div class="calendario"><div></div></div>`;
+  <div class="cuerpo programacion">
+    <p class="fecha-hoy" id="rango"></p>
+    <div class="semana">
+      <button type="button" class="b" id="anterior">Semana anterior</button>
+      <button type="button" class="b" id="esta">Esta semana</button>
+      <button type="button" class="b" id="siguiente">Semana siguiente</button>
+    </div>
+    <div class="herramientas">
+      <label for="buscar">Buscar</label>
+      <input id="buscar" type="search" autocomplete="off"
+        placeholder="Escriba una cancha, categoría o técnico">
+      <label class="marca"><input id="vacias" type="checkbox">Mostrar también canchas sin eventos</label>
+    </div>
+    <p class="resumen" id="resumen" role="status"></p>
+    <div id="canchas"></div>
+  </div>`;
 
-const HORA_CORTA = { hour: 'numeric', minute: '2-digit', hour12: true } as const;
-
-const OPCIONES: CalendarOptions = {
-  plugins: [dayGridPlugin, timeGridPlugin, interactionPlugin],
-  locale: esLocale,
-  timeZone: 'UTC',
-  now: () => ahoraLocal(),
-  initialView: 'timeGridWeek',
-  height: '100%',
-  headerToolbar: {
-    left: 'prev,today,next',
-    center: 'title',
-    right: 'dayGridMonth,timeGridWeek,timeGridDay',
-  },
-  // Con palabras: los íconos de la librería usan una fuente que la CSP no permite.
-  buttonIcons: false,
-  buttonText: {
-    prev: 'Anterior',
-    next: 'Siguiente',
-    today: 'Hoy',
-    month: 'Mes',
-    week: 'Semana',
-    day: 'Día',
-  },
-  allDaySlot: false,
-  scrollTime: '06:00',
-  eventTimeFormat: HORA_CORTA,
-  slotLabelFormat: { hour: 'numeric', hour12: true },
-  views: { timeGrid: { dayHeaderFormat: { weekday: 'short', day: 'numeric' } } },
-  eventDisplay: 'block',
-  // Se muestran todos los eventos del día; "+N más" los escondía.
-  dayMaxEvents: false,
-  fixedWeekCount: false,
-  editable: true,
-  eventInteractive: true,
-};
-
-function aCalendario(evento: Evento): EventInput {
-  return {
-    id: String(evento.id),
-    title: evento.categoria,
-    start: `${evento.fecha}T${evento.horaInicio}:00Z`,
-    end: `${evento.fecha}T${evento.horaFin}:00Z`,
-    classNames: [`tipo-${evento.tipo}`],
-  };
+interface Semana {
+  eventos: Map<number, Evento>;
+  catalogos: Catalogos;
 }
 
-function contenido(evento: Evento, horas: string): { domNodes: Node[] } {
-  const detalle = `${TIPOS[evento.tipo] ?? ''} · ${evento.cancha}`;
-  const caja = crear('div', 'evento-texto', '');
-  caja.title = `${evento.categoria}, ${horas}, ${detalle}`;
-  caja.append(
-    crear('strong', '', evento.categoria),
-    crear('span', 'hora', horas),
-    crear('span', 'detalle-evento', detalle),
+function dibujarTarjeta(fila: Fila, alAbrir: () => void): HTMLElement {
+  const boton = document.createElement('button');
+  boton.type = 'button';
+  boton.className = 'ev';
+  const { dia, numero, mes } = partesFecha(fila.fecha);
+  const fecha = crear('span', 'ev-fecha', '');
+  fecha.append(crear('small', '', dia), crear('strong', '', numero), crear('span', '', mes));
+  const titulo = crear('span', 'ev-titulo', '');
+  titulo.append(
+    crear('strong', '', fila.categoria),
+    crear('span', fila.esPartido ? 'tipo partido' : 'tipo', fila.tipo),
   );
-  return { domNodes: [caja] };
+  const equipo = crear('span', 'ev-equipo', '');
+  const auxiliares = fila.auxiliares.join(', ');
+  equipo.append(
+    crear('b', '', fila.principal),
+    fila.principal && auxiliares ? `  ·  ${auxiliares}` : auxiliares,
+  );
+  const cuando = crear('span', 'ev-hora', `${hora12(fila.horaInicio)} – ${hora12(fila.horaFin)}`);
+  const detalle = crear('span', 'ev-detalle', '');
+  detalle.append(cuando, titulo, equipo);
+  boton.append(fecha, detalle);
+  boton.addEventListener('click', alAbrir);
+  return boton;
 }
 
-interface Movimiento {
-  event: { id: string; startStr: string; endStr: string };
-  revert: () => void;
-}
-
-// Arrastrar o estirar un evento pasa por las mismas reglas y avisos que el formulario.
-async function mover(evento: Evento | undefined, cambio: Movimiento): Promise<boolean> {
-  const inicio = separar(cambio.event.startStr);
-  const fin = separar(cambio.event.endStr);
-  if (!evento || inicio.fecha !== fin.fecha) {
-    avisar('El evento debe empezar y terminar el mismo día.', true);
-    return false;
+function dibujarCancha(
+  grupo: GrupoCancha,
+  numero: number,
+  alAbrir: (id: number) => void,
+): HTMLElement {
+  const seccion = crear('section', `grupo-cancha color-${(numero % COLORES) + 1}`, '');
+  const nombre = crear('div', '', '');
+  nombre.append(crear('h2', '', grupo.cancha));
+  if (grupo.direccion) {
+    nombre.append(crear('small', '', grupo.direccion));
   }
-  const datos = { ...evento, fecha: inicio.fecha, horaInicio: inicio.hora, horaFin: fin.hora };
-  if (!(await guardarConAvisos(evento.id, datos))) {
-    return false;
+  const cuenta = grupo.filas.length;
+  const cabecera = crear('header', 'grupo-cabecera', '');
+  cabecera.append(
+    crear('i', '', ''),
+    nombre,
+    crear('span', 'sello', `${cuenta} ${cuenta === 1 ? 'evento' : 'eventos'}`),
+  );
+  const tarjetas = crear('div', 'grupo-eventos', '');
+  tarjetas.append(
+    ...(cuenta
+      ? grupo.filas.map((fila) => dibujarTarjeta(fila, () => alAbrir(fila.id)))
+      : [crear('p', 'hoy-vacio', 'Sin eventos esta semana.')]),
+  );
+  seccion.append(cabecera, tarjetas);
+  return seccion;
+}
+
+function textoResumen(visibles: GrupoCancha[], total: number, hayTexto: boolean): string {
+  if (!visibles.length) {
+    return hayTexto
+      ? 'Ningún evento coincide con lo que escribió. Pruebe con otro nombre.'
+      : 'No hay eventos esta semana. Pruebe otra semana o use «Nuevo evento».';
   }
-  avisar('Se movió el evento.');
-  return true;
+  const canchas = `${visibles.length} ${visibles.length === 1 ? 'cancha' : 'canchas'}`;
+  const eventos = `${total} ${total === 1 ? 'evento' : 'eventos'}`;
+  const resumen = `${eventos} en ${canchas}.`;
+  return total > LIMITE_FILAS_LISTA
+    ? `Mostrando ${LIMITE_FILAS_LISTA} de ${resumen} Escriba en Buscar para ver los demás.`
+    : resumen;
 }
 
-// Lee los eventos del rango visible y los recuerda para editarlos o moverlos.
-function fuente(eventos: Map<string, Evento>): EventSourceFunc {
-  return (rango, listo, fallo) => {
-    const fechas = { desde: rango.startStr.slice(0, 10), hasta: rango.endStr.slice(0, 10) };
-    invoke<Evento[]>('programacion_listar', fechas).then(
-      (lista) => {
-        lista.forEach((e) => eventos.set(String(e.id), e));
-        listo(lista.map(aCalendario));
-      },
-      (error: unknown) => {
-        avisar(mensajeDeError(error), true);
-        fallo(new Error(mensajeDeError(error)));
-      },
-    );
-  };
+function pintar(vista: Element, semana: Semana, alAbrir: (id: number) => void): void {
+  const texto = vista.querySelector<HTMLInputElement>('#buscar')?.value ?? '';
+  const conVacias = vista.querySelector<HTMLInputElement>('#vacias')?.checked ?? false;
+  const todos = armarReporte([...semana.eventos.values()], semana.catalogos, conVacias);
+  const { grupos, total } = limitarEventos(filtrarGrupos(todos, texto), LIMITE_FILAS_LISTA);
+  vista
+    .querySelector('#canchas')
+    ?.replaceChildren(...grupos.map((grupo, numero) => dibujarCancha(grupo, numero, alAbrir)));
+  vista
+    .querySelector('#resumen')
+    ?.replaceChildren(textoResumen(grupos, total, texto.trim() !== ''));
 }
 
-function alSoltar(
-  eventos: Map<string, Evento>,
-  refrescar: () => void,
-): (cambio: Movimiento) => void {
-  return (cambio) => {
-    mover(eventos.get(cambio.event.id), cambio)
-      .then((guardado) => (guardado ? refrescar() : cambio.revert()))
-      .catch((error: unknown) => {
-        cambio.revert();
-        avisar(mensajeDeError(error), true);
-      });
-  };
+function pintarRango(vista: Element, lunes: string): void {
+  const domingo = sumarDias(lunes, 6);
+  const anio = domingo.slice(0, 4);
+  vista
+    .querySelector('#rango')
+    ?.replaceChildren(`${fechaSinAnio(lunes)} al ${fechaSinAnio(domingo)} de ${anio}`);
 }
 
-function crearCalendario(lienzo: HTMLElement): { calendario: Calendar; nuevo: () => void } {
-  const eventos = new Map<string, Evento>();
-  const refrescar = (): void => calendario.refetchEvents();
-  const abrir = (datos: Partial<Evento>): void => {
-    abrirEvento(datos, refrescar).catch((error: unknown) => avisar(mensajeDeError(error), true));
-  };
-  const soltar = alSoltar(eventos, refrescar);
-  const calendario: Calendar = new Calendar(lienzo, {
-    ...OPCIONES,
-    events: fuente(eventos),
-    eventContent: (info) => {
-      const evento = eventos.get(info.event.id);
-      return evento ? contenido(evento, info.timeText.split(' - ')[0] ?? '') : true;
-    },
-    eventClick: (info) => abrir(eventos.get(info.event.id) ?? {}),
-    dateClick: (info) => {
-      const { fecha, hora } = separar(info.dateStr);
-      const horaInicio = hora || '15:00';
-      abrir({ fecha, horaInicio, horaFin: unaHoraDespues(horaInicio) });
-    },
-    eventDrop: soltar,
-    eventResize: soltar,
+interface Acciones {
+  lunes: () => string;
+  irA: (lunes: string) => void;
+  abrir: (datos: Partial<Evento>) => void;
+  redibujar: () => void;
+}
+
+function conectar(vista: Element, acciones: Acciones): void {
+  const alClic = (id: string, accion: () => void): void =>
+    vista.querySelector(`#${id}`)?.addEventListener('click', accion);
+  const hoy = (): string => ahoraLocal().slice(0, 10);
+  alClic('anterior', () => acciones.irA(sumarDias(acciones.lunes(), -7)));
+  alClic('siguiente', () => acciones.irA(sumarDias(acciones.lunes(), 7)));
+  alClic('esta', () => acciones.irA(lunesDe(hoy())));
+  alClic('pdf', () =>
+    abrirExportar({ desde: acciones.lunes(), hasta: sumarDias(acciones.lunes(), 6) }),
+  );
+  alClic('nuevo', () => {
+    const fecha = lunesDe(hoy()) === acciones.lunes() ? hoy() : acciones.lunes();
+    acciones.abrir({ fecha, horaInicio: '15:00', horaFin: '16:00' });
   });
-  const nuevo = (): void => {
-    const fecha = ahoraLocal().slice(0, 10);
-    abrir({ fecha, horaInicio: '15:00', horaFin: '16:00' });
-  };
-  return { calendario, nuevo };
-}
-
-/** Los días que muestra el calendario; `activeEnd` no se incluye. */
-function rangoVisible({ view }: Calendar): Rango {
-  const dia = (fecha: Date): string => fecha.toISOString().slice(0, 10);
-  return { desde: dia(view.activeStart), hasta: dia(new Date(view.activeEnd.getTime() - 1)) };
+  vista.querySelector('#buscar')?.addEventListener('input', acciones.redibujar);
+  vista.querySelector('#vacias')?.addEventListener('change', acciones.redibujar);
 }
 
 export function mostrarProgramacion(vista: Element): void {
   vista.innerHTML = PLANTILLA;
-  const lienzo = vista.querySelector<HTMLElement>('.calendario > div');
-  if (!lienzo) {
-    return;
+  let lunes = lunesDe(ahoraLocal().slice(0, 10));
+  let semana: Semana | null = null;
+
+  const abrir = (datos: Partial<Evento>): void => {
+    abrirEvento(datos, () => void cargar()).catch((error: unknown) =>
+      avisar(mensajeDeError(error), true),
+    );
+  };
+  const redibujar = (): void => {
+    if (semana) {
+      pintar(vista, semana, (id) => abrir(semana?.eventos.get(id) ?? {}));
+    }
+  };
+
+  async function cargar(): Promise<void> {
+    const pedida = lunes;
+    pintarRango(vista, pedida);
+    vista.querySelector('#resumen')?.replaceChildren('Cargando…');
+    try {
+      const [lista, catalogos] = await Promise.all([
+        invoke<Evento[]>('programacion_listar', {
+          desde: pedida,
+          hasta: diaSiguiente(sumarDias(pedida, 6)),
+        }),
+        leerCatalogos(),
+      ]);
+      if (pedida === lunes) {
+        semana = { eventos: new Map(lista.map((e) => [e.id, e])), catalogos };
+        redibujar();
+      }
+    } catch (error) {
+      vista.querySelector('#resumen')?.replaceChildren(mensajeDeError(error));
+      avisar(mensajeDeError(error), true);
+    }
   }
-  const { calendario, nuevo } = crearCalendario(lienzo);
-  vista.querySelector('#nuevo')?.addEventListener('click', nuevo);
-  vista
-    .querySelector('#pdf')
-    ?.addEventListener('click', () => abrirExportar(rangoVisible(calendario)));
-  calendario.render();
-  const medidor = new ResizeObserver(() => calendario.updateSize());
-  medidor.observe(lienzo);
-  addEventListener(
-    'hashchange',
-    () => {
-      medidor.disconnect();
-      calendario.destroy();
+
+  conectar(vista, {
+    lunes: () => lunes,
+    irA: (nuevoLunes) => {
+      lunes = nuevoLunes;
+      void cargar();
     },
-    { once: true },
-  );
+    abrir,
+    redibujar,
+  });
+  void cargar();
 }

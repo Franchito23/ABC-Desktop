@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Catalogos } from './evento-opciones';
-import { armarReporte, enlaceMapa } from './reporte';
+import { armarReporte, enlaceMapa, filtrarGrupos, limitarEventos } from './reporte';
 import type { Evento } from './tipos';
 
 const catalogos: Catalogos = {
@@ -43,37 +43,78 @@ function evento(datos: Partial<Evento>): Evento {
 }
 
 describe('armarReporte', () => {
-  it('agrupa por día y por cancha y horario, en orden de hora', () => {
-    const dias = armarReporte(
+  it('agrupa por cancha y ordena cada una por fecha y hora', () => {
+    const grupos = armarReporte(
       [
-        evento({ id: 1 }),
-        evento({ id: 5, horaInicio: '15:00', horaFin: '16:00' }),
+        evento({ id: 1, fecha: '2026-12-15' }),
         evento({ id: 2, canchaId: 2, cancha: 'Sur', categoria: 'Sub 12' }),
-        evento({ id: 3, categoria: 'Sub 14' }),
-        evento({ id: 4, fecha: '2026-12-15' }),
+        evento({ id: 3, horaInicio: '15:00', horaFin: '16:00' }),
+        evento({ id: 4 }),
       ],
       catalogos,
     );
-    expect(dias.map((d) => d.fecha)).toEqual(['2026-12-14', '2026-12-15']);
-    const primero = dias[0]?.bloques ?? [];
-    expect(primero.map((b) => `${b.cancha} ${b.horaInicio}`)).toEqual([
-      'Norte 13:30',
-      'Sur 13:30',
-      'Norte 15:00',
-    ]);
-    expect(primero[0]?.encuentros.map((e) => e.categoria)).toEqual(['Sub 10', 'Sub 14']);
+    expect(grupos.map((g) => g.cancha)).toEqual(['Norte', 'Sur']);
+    expect(grupos[0]?.filas.map((f) => f.id)).toEqual([4, 3, 1]);
   });
 
-  it('pone primero al principal, luego a los demás por nombre, y no dice nada del vehículo', () => {
-    const [dia] = armarReporte([evento({})], catalogos);
-    const encuentro = dia?.bloques[0]?.encuentros[0];
-    expect(encuentro?.tecnicos).toEqual(['Pablo', 'Ana', 'Zoe']);
-    expect(JSON.stringify(dia)).not.toMatch(/veh/i);
+  it('omite las canchas sin eventos salvo que se pidan', () => {
+    expect(armarReporte([evento({})], catalogos).map((g) => g.cancha)).toEqual(['Norte']);
+    expect(armarReporte([evento({})], catalogos, true).map((g) => g.cancha)).toEqual([
+      'Norte',
+      'Sur',
+    ]);
+  });
+
+  it('separa al principal y deja a los auxiliares por nombre, sin hablar del vehículo', () => {
+    const [grupo] = armarReporte([evento({})], catalogos);
+    expect(grupo?.filas[0]?.principal).toBe('Pablo');
+    expect(grupo?.filas[0]?.auxiliares).toEqual(['Ana', 'Zoe']);
+    expect(JSON.stringify(grupo)).not.toMatch(/veh/i);
   });
 
   it('lleva la dirección de la cancha para el enlace', () => {
-    const [dia] = armarReporte([evento({})], catalogos);
-    expect(dia?.bloques[0]?.direccion).toBe('Calle 1 # 2-3, Cali');
+    const [grupo] = armarReporte([evento({})], catalogos);
+    expect(grupo?.direccion).toBe('Calle 1 # 2-3, Cali');
+  });
+});
+
+describe('filtrarGrupos', () => {
+  const grupos = armarReporte(
+    [
+      evento({ id: 1 }),
+      evento({ id: 2, categoria: 'Sub 12', tecnicos: [2] }),
+      evento({ id: 3, canchaId: 2, cancha: 'Sur', categoria: 'Sub 14' }),
+    ],
+    catalogos,
+  );
+
+  it('sin texto deja todo', () => {
+    expect(filtrarGrupos(grupos, '  ')).toBe(grupos);
+  });
+
+  it('si coincide la cancha muestra todos sus eventos, sin importar tildes ni mayúsculas', () => {
+    const [grupo] = filtrarGrupos(grupos, 'NORTE');
+    expect(grupo?.filas).toHaveLength(2);
+  });
+
+  it('si no, deja solo los eventos de esa categoría o técnico', () => {
+    expect(filtrarGrupos(grupos, 'sub 14').map((g) => g.cancha)).toEqual(['Sur']);
+    const porTecnico = filtrarGrupos(grupos, 'zoé');
+    expect(porTecnico.flatMap((g) => g.filas.map((f) => f.id))).toEqual([1, 3]);
+    expect(filtrarGrupos(grupos, 'nadie')).toEqual([]);
+  });
+});
+
+describe('limitarEventos', () => {
+  it('corta el total de eventos y avisa cuántos había', () => {
+    const grupos = armarReporte(
+      [evento({ id: 1 }), evento({ id: 2 }), evento({ id: 3, canchaId: 2, cancha: 'Sur' })],
+      catalogos,
+    );
+    const limitado = limitarEventos(grupos, 2);
+    expect(limitado.total).toBe(3);
+    expect(limitado.grupos.map((g) => g.filas.length)).toEqual([2]);
+    expect(limitarEventos(grupos, 5).grupos).toHaveLength(2);
   });
 });
 

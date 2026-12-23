@@ -664,76 +664,7 @@ html[data-letra='enorme'] .sello .ico {
   white-space: normal;
 }
 
-/* Calendario (FullCalendar) */
-.calendario {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  padding: 0.75rem 1.25rem;
-  overflow: auto;
-}
-.calendario > div {
-  flex: 1;
-  min-height: 20rem;
-}
-.fc {
-  --fc-border-color: var(--azul-200);
-  --fc-page-bg-color: var(--blanco);
-  --fc-neutral-bg-color: var(--azul-50);
-  --fc-today-bg-color: var(--naranja-50);
-  --fc-event-bg-color: var(--azul-700);
-  --fc-event-border-color: var(--azul-700);
-  --fc-event-text-color: var(--blanco);
-  --fc-button-bg-color: var(--blanco);
-  --fc-button-text-color: var(--azul-900);
-  --fc-button-border-color: var(--azul-500);
-  --fc-button-hover-bg-color: var(--azul-100);
-  --fc-button-hover-border-color: var(--azul-700);
-  --fc-button-active-bg-color: var(--azul-700);
-  --fc-button-active-border-color: var(--azul-700);
-}
-.fc .fc-button {
-  font: inherit;
-  min-height: 2.75rem;
-}
-.fc .fc-button-primary:hover {
-  color: var(--azul-900);
-}
-.fc .fc-button-primary:not(:disabled).fc-button-active {
-  color: var(--blanco);
-}
-.fc .fc-toolbar-title {
-  font-size: 1.25rem;
-}
-.fc-event {
-  cursor: pointer;
-}
-.fc .tipo-partido {
-  --fc-event-bg-color: var(--naranja-500);
-  --fc-event-border-color: var(--naranja-500);
-  --fc-event-text-color: var(--azul-900);
-  background-color: var(--naranja-500);
-  border-color: var(--naranja-500);
-}
-.fc .tipo-partido .fc-event-main {
-  color: var(--azul-900);
-}
-.evento-texto {
-  overflow: hidden;
-  line-height: 1.25;
-  padding: 0.1rem 0.2rem;
-  font-size: 0.85rem;
-}
-.evento-texto strong,
-.evento-texto span {
-  display: block;
-}
-.detalle {
-  margin-top: 0.5rem;
-}
-
-/* Ajustes del calendario y de las listas con búsqueda */
+/* Ajustes de las listas con búsqueda */
 .ts-wrapper.input-hidden .ts-control > input {
   opacity: 0;
   position: absolute;
@@ -742,32 +673,6 @@ html[data-letra='enorme'] .sello .ico {
 .ts-wrapper.single.has-items .ts-control > input {
   min-width: 2rem;
 }
-.fc .fc-toolbar {
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-.fc .fc-timegrid-slot {
-  height: 2.2em;
-}
-.fc .fc-icon {
-  font-family: inherit;
-}
-.fc-timegrid-event .evento-texto {
-  height: 100%;
-}
-.fc-daygrid-event .evento-texto {
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.fc-daygrid-event .evento-texto strong,
-.fc-daygrid-event .evento-texto .hora {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.fc-daygrid-event .evento-texto .detalle-evento {
-  display: none;
-}
-
 /* Diálogos */
 dialog {
   width: min(34rem, calc(100% - 2rem));
@@ -864,7 +769,7 @@ dialog .peligro:first-child {
   width: 100%;
   border-collapse: collapse;
 }
-.hoja td {
+.hoja > * > tr > td {
   padding: 0 1.5cm;
   border: 0;
 }
@@ -902,104 +807,6 @@ dialog .peligro:first-child {
   padding-top: 0.35cm;
   font-size: 0.75rem;
   color: var(--azul-500);
-}
-.dia h2 {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  margin: 1.1rem 0 0.5rem;
-  font-size: 1.05rem;
-  break-after: avoid;
-}
-.dia h2::after {
-  content: '';
-  flex: 1;
-  height: 2px;
-  background: var(--naranja-500);
-}
-.bloque {
-  display: grid;
-  grid-template-columns: 6.2rem 1fr;
-  gap: 0.9rem;
-  margin-bottom: 0.6rem;
-  padding: 0.6rem 0.8rem 0.6rem 0;
-  border-left: 0.5rem solid var(--borde);
-  border-radius: 8px;
-  background: var(--fondo);
-  break-inside: avoid;
-}
-.bloque .hora {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  line-height: 1.1;
-  text-align: center;
-}
-.bloque .hora strong {
-  font-size: 1.6rem;
-  font-weight: 800;
-}
-.bloque .hora .franja {
-  font-size: 0.85rem;
-  font-weight: 700;
-}
-.bloque .hora small {
-  margin-top: 0.35rem;
-  font-size: 0.75rem;
-}
-.bloque h3 {
-  margin: 0;
-  font-size: 1.1rem;
-}
-.bloque .mapa {
-  margin: 0 0 0.35rem;
-  font-size: 0.85rem;
-}
-.bloque .direccion {
-  color: var(--azul-700);
-  text-decoration: underline;
-}
-.encuentros {
-  display: grid;
-  gap: 0.3rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.encuentro {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.1rem 0.6rem;
-  align-items: center;
-  padding: 0.35rem 0.6rem;
-  border-radius: 6px;
-  background: var(--blanco);
-}
-.encuentro .categoria {
-  font-size: 1rem;
-}
-.encuentro .tipo {
-  padding: 0 0.55rem;
-  border: 1px solid var(--borde);
-  border-radius: 999px;
-  background: var(--fondo);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.encuentro .profesores {
-  grid-column: 1 / -1;
-  font-size: 0.9rem;
-}
-.encuentro .etiqueta {
-  margin-right: 0.45rem;
-  color: var(--azul-500);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 .color-1 {
   --fondo: var(--bloque-1-fondo);
@@ -1065,7 +872,7 @@ dialog .peligro:first-child {
   margin: 0 auto;
   background: var(--blanco);
 }
-.previa .hoja td {
+.previa .hoja > * > tr > td {
   padding: 0 1rem;
 }
 .previa .hoja-titulo {
@@ -1074,6 +881,188 @@ dialog .peligro:first-child {
 .previa .hoja-pie {
   height: auto;
   padding: 0.6rem 0;
+}
+
+/* PDF: una franja por cancha con sus eventos en filas */
+.cancha-hoja {
+  margin-bottom: 1.1rem;
+}
+.cancha-hoja header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.45rem 0.8rem;
+  border-left: 0.5rem solid var(--borde);
+  border-radius: 8px;
+  background: var(--fondo);
+  break-after: avoid;
+}
+.cancha-hoja h2 {
+  font-size: 1.1rem;
+}
+.cancha-hoja .direccion {
+  color: var(--azul-700);
+  font-size: 0.85rem;
+  text-decoration: underline;
+}
+.filas {
+  width: 100%;
+  margin-top: 0.25rem;
+  border-collapse: collapse;
+}
+.filas td {
+  padding: 0.45rem 0.5rem;
+  border-bottom: 1px solid var(--azul-200);
+  font-size: 0.9rem;
+}
+.filas tr {
+  break-inside: avoid;
+}
+.filas td:first-child {
+  width: 7.5rem;
+  white-space: nowrap;
+}
+.filas td:first-child small {
+  display: block;
+  color: var(--azul-500);
+}
+.filas .tipo {
+  margin-left: 0.5rem;
+}
+.tipo {
+  padding: 0 0.55rem;
+  border-radius: 999px;
+  background: var(--azul-100);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.tipo.partido {
+  background: var(--naranja-50);
+  color: var(--naranja-800);
+}
+
+/* Programación: eventos agrupados por cancha */
+.programacion {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+.semana {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.semana .b {
+  flex: 1;
+  min-width: 10rem;
+}
+.herramientas {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--azul-200);
+  border-radius: 1rem;
+  background: var(--azul-50);
+}
+.herramientas input[type='search'] {
+  width: 100%;
+}
+.resumen {
+  font-weight: 600;
+}
+.grupo-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 0.7rem;
+}
+.grupo-cabecera i {
+  align-self: stretch;
+  width: 0.9rem;
+  min-height: 2.6rem;
+  border-radius: 999px;
+  background: var(--borde);
+}
+.grupo-cabecera div {
+  flex: 1;
+}
+.grupo-cabecera h2 {
+  font-size: 1.35rem;
+  line-height: 1.15;
+}
+.grupo-cabecera small {
+  display: block;
+  color: var(--azul-500);
+  font-size: 0.85rem;
+}
+.grupo-cancha {
+  margin-bottom: 0.5rem;
+}
+.grupo-eventos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.ev {
+  display: grid;
+  grid-template-columns: 3.6rem 1fr;
+  gap: 0.9rem;
+  padding: 0.9rem;
+  border: 1px solid var(--azul-200);
+  border-radius: 1rem;
+  background: var(--blanco);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    border-color 0.15s;
+}
+.ev:hover {
+  border-color: var(--borde);
+  transform: translateY(-2px);
+}
+.ev-fecha {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem 0;
+  border-radius: 0.75rem;
+  background: var(--azul-50);
+  line-height: 1.05;
+}
+.ev-fecha small {
+  color: var(--azul-700);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.ev-fecha strong {
+  font-size: 1.7rem;
+}
+.ev-fecha span {
+  font-size: 0.8rem;
+}
+.ev-detalle {
+  display: grid;
+  align-content: start;
+  gap: 0.2rem;
+}
+.ev-hora {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.ev-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.ev-equipo {
+  font-size: 0.9rem;
 }
 
 /* Inicio y Archivos */

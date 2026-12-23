@@ -37,7 +37,7 @@ Es un proyecto personal con dos propósitos:
 | Aplicación de escritorio | [Tauri 2](https://tauri.app) (Rust + WebView2) |
 | Lógica y datos | **Rust**, SQLite con [`rusqlite`](https://github.com/rusqlite/rusqlite) (migraciones versionadas) |
 | Interfaz | TypeScript sin framework, [Vite](https://vite.dev), [Tailwind CSS 4](https://tailwindcss.com) (solo tema y utilidades), CSS propio (`kit.css`) |
-| Calendario y listas | [FullCalendar](https://fullcalendar.io) y [Tom Select](https://tom-select.js.org), empaquetados (sin CDN) |
+| Listas con búsqueda | [Tom Select](https://tom-select.js.org), empaquetado (sin CDN) |
 | PDF | HTML con `@media print`, convertido con la función `PrintToPdf` de WebView2 |
 | Instalador | NSIS, generado por Tauri |
 | Plugins de Tauri | `log`, `dialog` y `single-instance` |

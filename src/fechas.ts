@@ -1,8 +1,3 @@
-// El calendario trabaja en UTC puro para que la zona horaria no corra el día.
-export function separar(iso: string): { fecha: string; hora: string } {
-  return { fecha: iso.slice(0, 10), hora: iso.slice(11, 16) };
-}
-
 /** La hora del equipo, escrita como si fuera UTC, para marcar bien "hoy". */
 export function ahoraLocal(ahora = new Date()): string {
   const desfase = ahora.getTimezoneOffset() * 60_000;
@@ -17,9 +12,20 @@ export function fechaCorta(fecha: string): string {
 
 const UN_DIA_MS = 86_400_000;
 
-/** `2026-12-31` → `2027-01-01`; sirve para pedir un rango cuyo final no se incluye. */
+/** `2026-12-31` + 1 → `2027-01-01`; las fechas se tratan en UTC puro para que la zona no corra el día. */
+export function sumarDias(fecha: string, dias: number): string {
+  return new Date(Date.parse(`${fecha}T00:00:00Z`) + dias * UN_DIA_MS).toISOString().slice(0, 10);
+}
+
+/** Sirve para pedir un rango cuyo final no se incluye. */
 export function diaSiguiente(fecha: string): string {
-  return new Date(Date.parse(`${fecha}T00:00:00Z`) + UN_DIA_MS).toISOString().slice(0, 10);
+  return sumarDias(fecha, 1);
+}
+
+/** El lunes de la semana de esa fecha: la semana empieza en lunes. */
+export function lunesDe(fecha: string): string {
+  const diaSemana = new Date(`${fecha}T00:00:00Z`).getUTCDay();
+  return sumarDias(fecha, -((diaSemana + 6) % 7));
 }
 
 /** `15:30` → `3:30 p. m.` */
@@ -43,7 +49,37 @@ export function fechaLarga(fecha: string): string {
   });
 }
 
-export function unaHoraDespues(hora: string): string {
-  const horas = Number(hora.slice(0, 2)) + 1;
-  return horas > 23 ? '23:59' : `${String(horas).padStart(2, '0')}${hora.slice(2)}`;
+const DIAS_CORTOS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const MESES_CORTOS = [
+  'ene',
+  'feb',
+  'mar',
+  'abr',
+  'may',
+  'jun',
+  'jul',
+  'ago',
+  'sep',
+  'oct',
+  'nov',
+  'dic',
+];
+
+/** `2026-12-14` → `{ dia: 'lun', numero: '14', mes: 'dic' }` */
+export function partesFecha(fecha: string): { dia: string; numero: string; mes: string } {
+  const fechaUtc = new Date(`${fecha}T00:00:00Z`);
+  return {
+    dia: DIAS_CORTOS[fechaUtc.getUTCDay()] ?? '',
+    numero: String(fechaUtc.getUTCDate()),
+    mes: MESES_CORTOS[fechaUtc.getUTCMonth()] ?? '',
+  };
+}
+
+/** `2026-12-14` → `14 de diciembre` */
+export function fechaSinAnio(fecha: string): string {
+  return new Date(`${fecha}T00:00:00Z`).toLocaleDateString('es-CO', {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  });
 }
