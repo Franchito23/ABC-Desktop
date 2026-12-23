@@ -181,6 +181,7 @@ fn main() -> tauri::Result<()> {
         }))
         .plugin(registro)
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let base = abrir_base(app);
             if let Err(error) = &base {

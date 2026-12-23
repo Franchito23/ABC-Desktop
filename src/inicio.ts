@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
+import { conectarActualizacion } from './actualizacion';
 import { crear } from './celdas';
 import { mensajeDeError } from './errores';
 import { avisar } from './estado';
@@ -40,6 +41,14 @@ const PLANTILLA = `<div class="barra"><h1>Inicio</h1><p class="fecha-hoy"></p></
           `<a class="acceso" href="#${seccion}">${icono(seccion)}<span><strong>${SECCIONES[seccion]}</strong>${detalle}</span></a>`,
       ).join('')}</nav>
     </section>
+    <section aria-labelledby="titulo-actualizar">
+      <h2 id="titulo-actualizar">Actualizaciones</h2>
+      <p>ABC solo usa internet cuando usted aprieta este botón.</p>
+      <div class="acciones-fila">
+        <button type="button" class="b" id="actualizar">${icono('actualizar')}Buscar actualizaciones</button>
+      </div>
+      <p id="estado-actualizacion" role="status"></p>
+    </section>
   </div>`;
 
 function filaDeHoy(evento: Evento): HTMLElement {
@@ -67,6 +76,7 @@ function pintarHoy(lista: Element, eventos: Evento[]): void {
 
 export function mostrarInicio(vista: Element): void {
   vista.innerHTML = PLANTILLA;
+  conectarActualizacion(vista);
   const hoy = ahoraLocal().slice(0, 10);
   const nombre = fechaLarga(hoy);
   vista

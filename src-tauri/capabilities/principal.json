@@ -1,6 +1,6 @@
 {
   "identifier": "principal",
-  "description": "Ventana principal: solo los comandos propios, sin permisos de plugins.",
+  "description": "Ventana principal: los comandos propios y buscar e instalar actualizaciones.",
   "windows": ["principal"],
-  "permissions": []
+  "permissions": ["updater:allow-check", "updater:allow-download-and-install"]
 }
