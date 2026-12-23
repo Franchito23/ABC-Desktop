@@ -8,7 +8,7 @@ Estado: `[ ]` pendiente · `[x]` hecho. Las herramientas son **propuestas**, se 
 
 ## Metas no funcionales
 
-- [ ] Funciona 100% offline: ningún CDN ni fuente externa, todo empaquetado.
+- [ ] Funciona 100% offline: ningún CDN ni fuente externa, todo empaquetado. Única consulta a internet: el botón «Buscar actualizaciones» (decisión del 22/12/2026).
 - [ ] Instalador único `.exe`/`.msi`; se abre con ícono de escritorio, sin comandos.
 - [ ] Ligera: instalador < ~15 MB y RAM en reposo < 120 MB de memoria privada (columna "Memoria" del Administrador de tareas) sumando `abc-desktop.exe` y todos sus `msedgewebview2.exe` (7 procesos). Medido el 19/12/2026 con el release: 88 MB en Inicio y 101 MB con Programación abierta. Margen aceptado: hasta 120 MB. El "conjunto de trabajo" suma 355–393 MB porque cuenta varias veces la memoria compartida; no es la cifra de la meta.
 - [ ] Datos locales en `AppData` (sobreviven a reinstalar/actualizar la app).
@@ -23,7 +23,6 @@ Estado: `[ ]` pendiente · `[x]` hecho. Las herramientas son **propuestas**, se 
 | Base de datos | **SQLite** con `rusqlite` (+ migraciones propias en SQL) | Archivo local, sin servidor |
 | Interfaz | **HTML + TypeScript sin framework** + **Vite** | Mínimo peso; el CRUD no justifica React/Vue |
 | Estilos | **Tailwind CSS 4** | Ya usado en el proyecto actual |
-| Calendario | **FullCalendar 6** (npm, local) | Ya usado en el proyecto actual |
 | Alertas/diálogos | **`<dialog>` nativo** | Decidido: cero dependencias; sin jQuery ni Select2 |
 | PDF | **Impresión a PDF desde la ventana** | Decidido: simple y liviano |
 | Empaquetado | `tauri build` (NSIS) | Instalador `.exe` |
@@ -64,21 +63,21 @@ Función: administrar categorías y su técnico principal.
 - Herramientas: tabla `categorias` con FK a `tecnicos`
 
 ### 4. Programación (módulo central)
-Función: agendar eventos en un calendario.
-- [x] Calendario con vistas mes / semana / día (FullCalendar, local)
+Función: agendar eventos y verlos agrupados por cancha.
+- [x] Vista por cancha, una semana a la vez (reemplazó al calendario de FullCalendar; ver Decisiones tomadas)
 - [x] Crear evento: cancha, categoría, tipo (entreno, partido, físico, personalizado, reunión), fecha, hora inicio/fin, técnicos
-- [x] Editar, eliminar y mover/redimensionar evento arrastrando
+- [x] Editar y eliminar evento (abriendo su tarjeta)
 - [x] Validación: hora fin > hora inicio, al menos 1 técnico
 - [x] detectar choque de cancha en el mismo horario → advertir y permitir guardar si el usuario confirma
 - [x] detectar cruce de horario de un técnico → advertir y permitir
-- [x] Sugerencia de técnicos: principal = el de la categoría; hasta 3 auxiliares libres (ventana ±3 h el mismo día), priorizando quienes tienen vehículo
+- [x] Sugerencia de técnicos: principal = el de la categoría; hasta 3 auxiliares que puedan llegar (reglas de márgenes por cancha, día y vehículo, ver Decisiones tomadas), priorizando quienes tienen vehículo
 - [x] Eventos con técnicos asignados (tabla pivote `programacion_tecnico`)
 - Herramientas: tablas `programaciones` + `programacion_tecnico`, FullCalendar, transacciones SQLite
 
 ### 5. Exportar PDF
-Función: imprimir/guardar la programación de un rango de fechas, agrupada por día.
+Función: imprimir/guardar la programación de un rango de fechas, agrupada por cancha.
 - [x] Selector de rango de fechas (fin ≥ inicio)
-- [x] Contenido: hora, cancha, categoría, tipo, técnico principal, auxiliares
+- [x] Contenido: por cancha, sus eventos con fecha, hora, categoría, tipo, técnico principal y auxiliares
 - [x] Guardar el PDF en una carpeta elegida por el usuario
 - Decidido: la hoja es HTML con `@media print` y WebView2 la guarda como PDF sin impresora, sin `genpdf` (ver Decisiones tomadas).
 
@@ -136,11 +135,13 @@ Función: no perder la información si falla el PC.
 
 - Categorías: si su técnico principal queda inactivo, la lista lo marca "(inactivo)" y para guardar cambios hay que elegir uno activo.
 
-- Programación: calendario de FullCalendar con vistas Mes / Semana / Día (opción elegida por el usuario), no la planilla del prototipo. Choque de cancha: avisar y permitir.
-- Programación: la sugerencia considera ocupado a quien tiene un evento a menos de 3 h de cualquier momento del nuevo (la web solo miraba la hora de inicio). Sin columna `estado`.
+- Programación: se quitó el calendario (FullCalendar) porque a la persona usuaria no le servía. Ahora los eventos se agrupan por cancha, una semana a la vez (botones Semana anterior / Esta semana / Semana siguiente), con un cuadro Buscar (cancha, categoría o técnico, sin importar tildes) y una casilla para ver también las canchas sin eventos. Las canchas siempre se ven abiertas, pensando en 40 canchas y una persona mayor. Tope de 100 eventos en pantalla con aviso. Ya no se arrastran ni se estiran eventos: se abre la tarjeta y se edita. Choque de cancha: avisar y permitir.
+- PDF: ya no es por día sino por cancha; cada cancha lleva su dirección con enlace a Maps y una fila por evento (fecha y hora, categoría y tipo, técnicos). Diseño aprobado en la maqueta `diseno/prueba-por-cancha.html`.
+- Programación, sugeridos (pedido del 22/12/2026; reemplaza la ventana de ±3 h): el principal de la categoría va primero siempre; los auxiliares se eligen con vehículo primero y luego por nombre, hasta 3. Un auxiliar no se sugiere si se cruza con otro evento suyo ese día. Si su otro evento es en la misma cancha, se sugiere sin margen. Si es en otra cancha, entre semana solo con vehículo y con 1 h 30 min entre eventos (sin vehículo no se sugiere); en sábado, domingo y festivo, 2 h con vehículo y 4 h sin vehículo. Aplica a los eventos de antes y de después. Los festivos son los de Colombia (Ley Emiliani), calculados en `festivos.rs` sin internet. Supuestos a confirmar con el usuario: "hora y 30 minutos" = 90 min; un técnico sin vehículo que entre semana tiene un evento en otra cancha no se sugiere sin importar cuánto tiempo haya. Sin columna `estado`.
 - Programación: no se incluyó arrastrar categorías desde una lista lateral, que tenía la web.
 - Listas con búsqueda (Tom Select) donde la lista crece: técnico, categoría, cancha y técnicos del evento. Cargo, estado y tipo siguen como listas normales.
-- FullCalendar y CSP: sus estilos entran en `<style data-fullcalendar>` de `index.html`, que Tauri autoriza; `vite.config.ts` quita su fuente de íconos (no se usa: los botones llevan palabras). Verificar de nuevo al actualizar la librería.
+- Actualizaciones (pedido del 22/12/2026): botón en Inicio «Buscar actualizaciones»; solo usa internet al apretarlo. Consulta `releases/latest/download/latest.json` del repositorio público en GitHub, comprueba la firma con la llave propia (`pubkey` en `tauri.conf.json`), pide confirmación e instala en modo pasivo; Windows cierra la app y el instalador la vuelve a abrir. Los datos están en `AppData`, no se tocan. Pasos de publicación en `ACTUALIZAR.md`. El instalador sigue sin firma de Windows (SmartScreen).
+- Dependencias retiradas: `@fullcalendar/*` (4 paquetes) y el plugin de Vite que le quitaba la fuente de íconos; `index.html` ya no necesita `<style data-fullcalendar>`.
 
 - Rendimiento: sin modo WAL (no dejar archivos `-wal`/`-shm` en disco); las listas muestran máximo 100 filas y avisan el total, sin paginación; todos los comandos de Tauri son `async` para no congelar la ventana. Presupuestos con ~50.000 eventos: pantalla 300 ms, tecla 100 ms, guardar/eliminar 500 ms, abrir 3 s. Los índices son de la migración `006`.
 
@@ -149,8 +150,9 @@ Función: no perder la información si falla el PC.
 - `rusqlite` (`bundled`): SQLite incluido en el `.exe`. `serde`: enviar errores a la interfaz.
 - `log` + `tauri-plugin-log`: log en disco con rotación (1 MB).
 - `@tauri-apps/api`: llamar comandos de Rust. `vite`, `typescript`, `tailwindcss`: compilación. `vitest`, `eslint`, `typescript-eslint`, `prettier`: verificaciones.
-- `@fullcalendar/*` 6: el calendario pedido. `tom-select`: escribir para buscar en listas largas (la opción nativa no filtra; no usa jQuery ni internet).
-- Capabilities: ningún permiso (`permissions: []`).
+- `tom-select`: escribir para buscar en listas largas (la opción nativa no filtra; no usa jQuery ni internet).
+- Capabilities: solo `updater:allow-check` y `updater:allow-download-and-install` (botón «Buscar actualizaciones»).
+- `tauri-plugin-updater` y `@tauri-apps/plugin-updater` (2.14.1) más `serde_json` (ya venía dentro de Tauri; el plugin lo exige para leer su configuración).
 
 ## Por decidir
 

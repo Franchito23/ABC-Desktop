@@ -7,8 +7,8 @@
 | Fase | Qué quedó | Estado |
 |---|---|---|
 | 0 a 3 | Base, Técnicos, Canchas, Categorías | aprobadas |
-| 4 | Programación (calendario, sugerencia, cruces, técnicos con cargo, vehículo y otro encuentro del día) | aprobada |
-| 5 | PDF: cronograma por día, cancha y horario con colores, vista previa y guardado directo con WebView2 (sin impresora) | construida, **falta probarla en la app** |
+| 4 | Programación: eventos por cancha y por semana con búsqueda (22/12/2026; antes calendario), sugerencia, cruces, técnicos con cargo, vehículo y otro encuentro del día | **cambio nuevo, falta probarlo en la app** |
+| 5 | PDF: cronograma por cancha (antes por día), con colores, vista previa y guardado directo con WebView2 (sin impresora) | construida, **falta probarla en la app** |
 | 6 | Inicio: hoy, contadores, accesos | construida |
 | — | Archivos: lista de PDF guardados con Abrir y Ver carpeta | construida |
 | 7 | Respaldo: guardar copia, restaurar (validada, con copia previa), automática al cerrar (últimas 10) | construida, **falta probar restaurar en la app** |
@@ -33,17 +33,19 @@ Hecho: banco de carga (`carga.rs`), migración `006` con índices y pruebas de p
 
 ## Sin probar
 
-- Estirar un evento para cambiar su duración (mover sí se probó).
+- Actualización desde el botón (22/12/2026): el instalador firmado se compila bien (2,48 MB), pero falta publicar una versión en GitHub y probar el botón de punta a punta con una versión instalada más vieja. **Guardar una copia de `C:\Users\Frank\.tauri\abc.key`**; ver `ACTUALIZAR.md`. Al publicar, subir la versión a 1.1.0 (trae vista por cancha, sugeridos y el botón); el papá debe instalar esa a mano una vez.
+- Sugeridos nuevos (22/12/2026, `sugerencia.rs` y `festivos.rs`): 52 pruebas de Rust en verde, pero falta probarlos en la app con eventos reales y que el papá de Frank confirme las reglas (sobre todo el supuesto de 90 min y los festivos de Colombia).
+- Programación por cancha (22/12/2026): solo se vio con datos simulados en un navegador y con pruebas automáticas; falta `npm run tauri dev` con la base real, el PDF guardado y letra "Muy grande".
 - Ratón y teclado reales: los recorridos usan clics y arrastre simulados.
 - La app con la red apagada y el instalador en un equipo limpio.
 - El diálogo de Windows de guardar y abrir (el PDF, la copia y restaurar): solo se probó la lógica en pruebas automáticas.
 
 ## A tener en cuenta
 
-- La sugerencia descarta a quien tenga un evento a menos de 3 horas: con pocos técnicos propone menos de tres auxiliares.
-- En letra "Muy grande" el calendario muestra pocas horas y los formularios obligan a desplazarse.
+- La sugerencia ya no usa la ventana de 3 horas: ahora depende de la cancha, el día y el vehículo (ver CHECKLIST). Con pocos técnicos con vehículo puede proponer menos de tres auxiliares.
+- En letra "Muy grande" los formularios obligan a desplazarse.
 - No se incluyó arrastrar categorías desde una lista lateral (la web lo tenía).
-- `diseno/` no está en git. Los estilos nuevos están en `diseno/kit.css` y en su copia `src/estilos/kit.css`; `prototipo.js` no se actualizó.
+- `diseno/` no está en git. La vista por cancha solo se agregó a `src/estilos/kit.css` (y se quitó lo de FullCalendar); `diseno/kit.css` y `prototipo.js` no se actualizaron. La maqueta aprobada es `diseno/prueba-por-cancha.html`.
 - El instalador no está firmado: Windows mostrará el aviso SmartScreen la primera vez ("Más información" → "Ejecutar de todas formas").
 - WebView2 no se incluye en el instalador (`webviewInstallMode: skip`): Windows 11 ya lo trae. Incluirlo costaría ~170 MB.
 - `cargo audit` avisa de 3 paquetes sin mantenimiento (`zbus_names`, `zvariant`, `zvariant_derive`): son de Linux, no se compilan en Windows.
