@@ -124,22 +124,97 @@ fn conserva_lo_inactivo_que_ya_tenia_pero_no_lo_asigna_de_nuevo() {
     assert!(guardar(&conexion, None, &datos, true).is_err());
 }
 
-#[test]
-fn sugiere_el_principal_y_tres_libres_con_vehiculo_primero() {
-    let conexion = escuela();
-    let libres = sugerir(&conexion, None, 1, DIA, "15:00", "16:00").unwrap();
-    assert_eq!(libres, [1, 3, 4, 5]);
+/// Guarda un evento sin avisos de choque: aquí se prueba la sugerencia, no los choques.
+fn ocupar(conexion: &Connection, fecha: &str, cancha: i64, horas: (&str, &str), tecnico: i64) {
+    let mut datos = evento(cancha, horas.0, horas.1, &[tecnico]);
+    datos.fecha = fecha.to_string();
+    guardar(conexion, None, &datos, true).unwrap();
+}
+
+/// Deja a los cuatro auxiliares con vehículo cruzados con un evento de 3 a 4 p. m. en la cancha 1.
+fn ocupar_a_los_de_vehiculo(conexion: &Connection, fecha: &str) {
+    for tecnico in 3..=6 {
+        ocupar(conexion, fecha, 1, ("15:00", "16:00"), tecnico);
+    }
+}
+
+fn sugerir_el(conexion: &Connection, fecha: &str) -> Vec<i64> {
+    sugerir(conexion, None, 1, 1, fecha, "15:00", "16:00").unwrap()
 }
 
 #[test]
-fn excluye_a_quien_tiene_un_evento_a_menos_de_tres_horas() {
+fn sugiere_el_principal_y_tres_libres_con_vehiculo_primero() {
     let conexion = escuela();
-    // Beto termina 3 h antes (ocupado); Caro, 3 h y 1 min antes (libre).
-    guardar(&conexion, None, &evento(2, "11:00", "12:00", &[3]), false).unwrap();
-    guardar(&conexion, None, &evento(2, "10:00", "11:59", &[4]), false).unwrap();
-    let libres = sugerir(&conexion, None, 1, DIA, "15:00", "16:00").unwrap();
-    assert_eq!(libres, [1, 4, 5, 6]);
-    // Al editar el propio evento, sus técnicos no cuentan como ocupados.
-    let editando = sugerir(&conexion, Some(1), 1, DIA, "15:00", "16:00").unwrap();
-    assert_eq!(editando, [1, 3, 4, 5]);
+    assert_eq!(sugerir_el(&conexion, DIA), [1, 3, 4, 5]);
+}
+
+#[test]
+fn entre_semana_en_otra_cancha_pide_hora_y_media_y_vehiculo() {
+    let conexion = escuela();
+    // Beto termina 60 min antes (no llega); Caro, 90 min (justo); Ana no tiene vehículo.
+    ocupar(&conexion, DIA, 2, ("12:00", "14:00"), 3);
+    ocupar(&conexion, DIA, 2, ("11:30", "13:30"), 4);
+    ocupar(&conexion, DIA, 2, ("07:00", "08:00"), 2);
+    assert_eq!(sugerir_el(&conexion, DIA), [1, 4, 5, 6]);
+    // También cuenta el evento que viene después del nuevo.
+    ocupar(&conexion, DIA, 2, ("16:30", "17:30"), 5);
+    assert_eq!(sugerir_el(&conexion, DIA), [1, 4, 6]);
+    // Al editar el evento de Beto (id 1), él deja de contar como ocupado.
+    let editando = sugerir(&conexion, Some(1), 1, 1, DIA, "15:00", "16:00").unwrap();
+    assert_eq!(editando, [1, 3, 4, 6]);
+}
+
+#[test]
+fn entre_semana_quien_esta_en_la_misma_cancha_se_sugiere_sin_margen() {
+    let conexion = escuela();
+    ocupar_a_los_de_vehiculo(&conexion, DIA);
+    // Ana, sin vehículo, viene de la misma cancha y termina justo antes.
+    ocupar(&conexion, DIA, 1, ("14:00", "15:00"), 2);
+    assert_eq!(sugerir_el(&conexion, DIA), [1, 2]);
+}
+
+#[test]
+fn entre_semana_sin_vehiculo_no_se_sugiere_si_viene_de_otra_cancha() {
+    let conexion = escuela();
+    ocupar_a_los_de_vehiculo(&conexion, DIA);
+    ocupar(&conexion, DIA, 2, ("06:00", "07:00"), 2);
+    assert_eq!(sugerir_el(&conexion, DIA), [1]);
+}
+
+#[test]
+fn en_fin_de_semana_con_vehiculo_pide_dos_horas_en_otra_cancha() {
+    let conexion = escuela();
+    let sabado = "2026-12-12";
+    ocupar(&conexion, sabado, 2, ("12:00", "13:00"), 3);
+    ocupar(&conexion, sabado, 2, ("12:30", "13:30"), 4);
+    ocupar(&conexion, sabado, 1, ("14:30", "15:00"), 5);
+    assert_eq!(sugerir_el(&conexion, sabado), [1, 3, 5, 6]);
+}
+
+#[test]
+fn en_fin_de_semana_y_festivo_sin_vehiculo_pide_cuatro_horas_en_otra_cancha() {
+    let conexion = escuela();
+    // El 8 de diciembre es festivo aunque caiga un martes; el 13 es domingo.
+    for (fecha, hasta, esperado) in [
+        ("2026-12-08", "12:00", vec![1]),
+        ("2026-12-08", "11:00", vec![1, 2]),
+        ("2026-12-13", "12:00", vec![1]),
+        ("2026-12-13", "11:00", vec![1, 2]),
+    ] {
+        let desde = if hasta == "12:00" { "11:00" } else { "10:00" };
+        ocupar_a_los_de_vehiculo(&conexion, fecha);
+        ocupar(&conexion, fecha, 2, (desde, hasta), 2);
+        assert_eq!(sugerir_el(&conexion, fecha), esperado, "{fecha} {hasta}");
+        conexion
+            .execute("DELETE FROM programacion_tecnico", [])
+            .unwrap();
+        conexion.execute("DELETE FROM programaciones", []).unwrap();
+    }
+}
+
+#[test]
+fn rechaza_una_fecha_u_hora_que_no_existe() {
+    let conexion = escuela();
+    assert!(sugerir(&conexion, None, 1, 1, "2026-02-30", "15:00", "16:00").is_err());
+    assert!(sugerir(&conexion, None, 1, 1, DIA, "15:00", "").is_err());
 }

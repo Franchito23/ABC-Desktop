@@ -42,12 +42,21 @@ pub fn programacion_sugerir(
     base: State<'_, Base>,
     id: Option<i64>,
     categoria_id: i64,
+    cancha_id: i64,
     fecha: String,
     hora_inicio: String,
     hora_fin: String,
 ) -> Result<Vec<i64>, ErrorApp> {
     con_base(&base, "programacion_sugerir", |conexion| {
-        sugerencia::sugerir(conexion, id, categoria_id, &fecha, &hora_inicio, &hora_fin)
+        sugerencia::sugerir(
+            conexion,
+            id,
+            categoria_id,
+            cancha_id,
+            &fecha,
+            &hora_inicio,
+            &hora_fin,
+        )
     })
 }
 

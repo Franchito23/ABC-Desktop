@@ -14,6 +14,7 @@ mod comandos_async;
 mod comandos_programacion;
 mod comandos_respaldo;
 mod error;
+mod festivos;
 mod ocupados;
 mod pdf;
 #[cfg(test)]

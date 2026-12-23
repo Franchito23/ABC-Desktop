@@ -111,7 +111,7 @@ fn medir_lecturas(conexion: &Connection) -> Vec<Resultado> {
     let datos = evento_nuevo();
     let pantalla = PRESUPUESTO_PANTALLA;
     let listar_mes = || programacion::listar(conexion, "2026-06-01", "2026-07-01").map(drop);
-    let sugerir = || sugerencia::sugerir(conexion, None, 1, DIA_PRUEBA, "22:00", "23:00");
+    let sugerir = || sugerencia::sugerir(conexion, None, 1, 1, DIA_PRUEBA, "22:00", "23:00");
     vec![
         (
             "listar tecnicos",

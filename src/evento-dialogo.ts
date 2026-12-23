@@ -55,12 +55,15 @@ async function ejecutar(formulario: HTMLFormElement, accion: () => Promise<void>
 }
 
 async function sugerir({ formulario, equipo, id }: Formulario): Promise<void> {
-  const { categoriaId, fecha, horaInicio, horaFin } = leer(formulario);
-  if (!categoriaId || !fecha || !horaInicio || !horaFin) {
-    mostrarError(formulario, 'Elija la categoría, la fecha y las horas para sugerir técnicos.');
+  const { canchaId, categoriaId, fecha, horaInicio, horaFin } = leer(formulario);
+  if (!canchaId || !categoriaId || !fecha || !horaInicio || !horaFin) {
+    mostrarError(
+      formulario,
+      'Elija la cancha, la categoría, la fecha y las horas para sugerir técnicos.',
+    );
     return;
   }
-  const datos = { id, categoriaId, fecha, horaInicio, horaFin };
+  const datos = { id, categoriaId, canchaId, fecha, horaInicio, horaFin };
   const sugeridos = await invoke<number[]>('programacion_sugerir', datos);
   equipo.setValue(sugeridos.map(String));
 }
@@ -140,9 +143,13 @@ export async function abrirEvento(evento: Partial<Evento>, alCambiar: () => void
   mostrarOtrosEncuentros();
   formulario.querySelectorAll<HTMLSelectElement>('#e-categoria, #e-cancha').forEach((lista) => {
     const buscador = hacerBuscable(lista);
-    // En un evento nuevo, al elegir la categoría se proponen sus técnicos.
-    if (!id && lista.id === 'e-categoria') {
-      buscador.on('change', () => void ejecutar(formulario, () => sugerir(partes)));
+    // En un evento nuevo, al elegir la categoría o la cancha se proponen técnicos; sin cancha, espera.
+    if (!id) {
+      buscador.on('change', () => {
+        if (leer(formulario).canchaId) {
+          void ejecutar(formulario, () => sugerir(partes));
+        }
+      });
     }
   });
   conectar(partes);

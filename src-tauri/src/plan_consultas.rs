@@ -49,6 +49,7 @@ fn las_consultas_de_eventos_no_recorren_tablas() {
         choques::SQL_CHOQUE_TECNICO,
         programacion::SQL_LISTAR,
         ocupados::SQL_OCUPADOS,
+        sugerencia::SQL_EVENTOS_DEL_DIA,
     ] {
         assert_eq!(recorridos(&conexion, sql), Vec::<String>::new(), "{sql}");
     }
@@ -58,7 +59,7 @@ fn las_consultas_de_eventos_no_recorren_tablas() {
 fn la_sugerencia_solo_recorre_la_lista_de_tecnicos() {
     // Los técnicos son ~100 y se ordenan todos por diseño; lo que no debe recorrerse son los eventos.
     let conexion = base_con_volumen();
-    let plan = recorridos(&conexion, sugerencia::SQL_SUGERIR);
+    let plan = recorridos(&conexion, sugerencia::SQL_CANDIDATOS);
     assert_eq!(plan, vec!["SCAN t".to_string()]);
 }
 
