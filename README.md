@@ -63,7 +63,6 @@ src-tauri/migraciones/   Cambios de la base, numerados e inmutables
 manual/              Manual de una página para el usuario final
 docs/capturas/       Imágenes de este README
 CHECKLIST.md         Módulos y decisiones tomadas
-PENDIENTE.md         Estado del trabajo y qué sigue
 ```
 
 ## Cómo ejecutarlo

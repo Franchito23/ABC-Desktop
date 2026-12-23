@@ -11,7 +11,7 @@ La app instalada tiene el botón **Inicio → Buscar actualizaciones**. Pregunta
 ## Cada versión
 
 1. Subir el número en los tres lugares: `package.json`, `src-tauri/Cargo.toml` y `src-tauri/tauri.conf.json` (ejemplo `1.1.0`). Debe ser mayor que el anterior.
-2. Verificaciones de `ESTANDARES.md` §9 y commit.
+2. Verificar (`cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test`, `npm run lint`, `npm run typecheck`, `npm test`) y hacer commit.
 3. Compilar firmado (PowerShell):
 
    ```powershell

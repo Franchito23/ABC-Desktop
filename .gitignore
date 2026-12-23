@@ -7,3 +7,6 @@ src-tauri/gen/
 *.sqlite
 *.log
 openspec/
+CLAUDE.md
+PENDIENTE.md
+publicacion/
